@@ -3,10 +3,11 @@ import { useDoctorsQuery } from "@/src/hooks/queries/useDoctorsQuery";
 import { useHospitalQuery } from "@/src/hooks/queries/useHospitalsQuery";
 import { useSpecialitiesQuery } from "@/src/hooks/queries/useSpecialitiesQuery";
 import { Colors } from "@/src/styles/colors";
+import { HospitalDetailSkeleton, SpecialtySkeletonRow, DoctorSkeletonRow } from "@/src/components/skeleton/Skeleton";
 import { Link, useLocalSearchParams } from "expo-router";
 import { EnvelopeSimpleIcon, MapPinIcon, PhoneIcon } from "phosphor-react-native";
 import { useState } from "react";
-import { ActivityIndicator, FlatList, Image, ScrollView, Text, TouchableOpacity, useWindowDimensions, View } from "react-native";
+import { FlatList, Image, ScrollView, Text, TouchableOpacity, useWindowDimensions, View } from "react-native";
 
 export default function HospitalDetails() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -21,7 +22,7 @@ export default function HospitalDetails() {
   const hospitalSpecialities = (specialitiesQuery.data ?? []).filter((specialty) => hospitalSpecialtyIds.has(specialty.id));
 
   if (hospitalQuery.isPending) {
-    return <View className="flex-1 items-center justify-center bg-white"><ActivityIndicator size="large" color={Colors.blue[300]} /><Text className="text-gray-500 mt-3">A carregar hospital...</Text></View>;
+    return <ScrollView className="flex-1"><HospitalDetailSkeleton /></ScrollView>;
   }
 
   if (hospitalQuery.isError || !hospital) {
@@ -70,7 +71,7 @@ export default function HospitalDetails() {
           </Link>
         </View>
         {specialitiesQuery.isPending || doctorsQuery.isPending ? (
-          <ActivityIndicator color={Colors.blue[300]} />
+          <SpecialtySkeletonRow />
         ) : specialitiesQuery.isError || doctorsQuery.isError ? (
           <Text className="px-5 text-gray-500">Não foi possível carregar as especialidades.</Text>
         ) : hospitalSpecialities.length ? (
@@ -98,7 +99,7 @@ export default function HospitalDetails() {
           </Link>
         </View>
         {doctorsQuery.isPending ? (
-          <ActivityIndicator color={Colors.blue[300]} />
+          <DoctorSkeletonRow />
         ) : doctorsQuery.isError ? (
           <Text className="px-5 text-gray-500">Não foi possível carregar os médicos.</Text>
         ) : hospitalDoctors.length ? (
