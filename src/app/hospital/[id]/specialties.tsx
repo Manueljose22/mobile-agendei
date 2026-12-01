@@ -1,9 +1,10 @@
 import { HospitalSpecialtyCard } from "@/src/components/hospitals/HospitalCatalog";
 import { useDoctorsQuery } from "@/src/hooks/queries/useDoctorsQuery";
 import { useHospitalQuery } from "@/src/hooks/queries/useHospitalsQuery";
+import { SkeletonBlock } from "@/src/components/skeleton/Skeleton";
 import { Colors } from "@/src/styles/colors";
 import { useLocalSearchParams } from "expo-router";
-import { ActivityIndicator, FlatList, Pressable, RefreshControl, Text, View } from "react-native";
+import { FlatList, Pressable, RefreshControl, Text, View } from "react-native";
 
 export default function HospitalSpecialtiesScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -20,9 +21,18 @@ export default function HospitalSpecialtiesScreen() {
 
   if (hospitalQuery.isPending || doctorsQuery.isPending) {
     return (
-      <View className="flex-1 items-center justify-center bg-white">
-        <ActivityIndicator size="large" color={Colors.blue[300]} />
-        <Text className="mt-3 text-gray-500">A carregar especialidades...</Text>
+      <View className="flex-1 bg-slate-50 px-5 pt-5">
+        <SkeletonBlock className="w-3/4 h-6 mb-2" />
+        <SkeletonBlock className="w-2/3 h-3 mb-6" />
+        <View className="flex-row flex-wrap justify-between gap-y-4">
+          {[0, 1, 2, 3, 4, 5].map((item) => (
+            <View key={item} className="w-[48%] rounded-2xl bg-white p-4 items-center">
+              <SkeletonBlock className="w-full h-28 rounded-xl mb-4" />
+              <SkeletonBlock className="w-4/5 h-4 mb-2" />
+              <SkeletonBlock className="w-2/3 h-3" />
+            </View>
+          ))}
+        </View>
       </View>
     );
   }
