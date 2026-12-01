@@ -1,9 +1,9 @@
 import HospitalCard from "@/src/components/hospitals/hospitalCard";
 import { useHospitalsQuery } from "@/src/hooks/queries/useHospitalsQuery";
+import { HospitalSkeletonRow } from "@/src/components/skeleton/Skeleton";
 import { Colors } from "@/src/styles/colors";
 import { useMemo, useState } from "react";
 import {
-  ActivityIndicator,
   FlatList,
   Pressable,
   RefreshControl,
@@ -35,9 +35,9 @@ export default function ListHospitals() {
 
   if (hospitalsQuery.isPending) {
     return (
-      <View className="flex-1 items-center justify-center bg-slate-50">
-        <ActivityIndicator size="large" color={Colors.blue[300]} />
-        <Text className="text-gray-500 mt-3">A carregar hospitais...</Text>
+      <View className="flex-1 bg-slate-50 px-5 pt-5">
+        <View className="h-12 rounded-xl bg-slate-200 mb-5" />
+        {[0, 1, 2, 3].map((item) => <HospitalSkeletonRow key={item} />)}
       </View>
     );
   }
