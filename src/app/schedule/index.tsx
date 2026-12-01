@@ -129,9 +129,9 @@ export default function Schedule() {
                 await queryClient.invalidateQueries({ queryKey: queryKeys.appointments.all });
                 setVisible(true);
             }
-        } catch (error: any) {
+        } catch {
             setVisible(false);
-            Alert.alert("Não foi possível agendar", error?.message ?? "Tente novamente.");
+            Alert.alert("Agendamento", "Não foi possível concluir o agendamento. Verifica a tua ligação e tenta novamente.");
         } finally {
             setLoarding(false);
         }
