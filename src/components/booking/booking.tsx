@@ -3,7 +3,7 @@ import { CalendarIcon, ClockIcon, MapPinIcon } from "phosphor-react-native";
 import { Image, Text, TouchableOpacity, View } from "react-native";
 
 type bookingProps = {
-    day: Date;
+    day: Date | string;
     hour: string;
     doctor: string;
     speciality: string;
@@ -31,14 +31,22 @@ export const Booking = ({
     isCancelling = false,
     actionsDisabled = false
 }: bookingProps) => {
-    const isCancelled = status?.toLowerCase() === "cancelado";
+    const normalizedStatus = status?.trim().toLocaleLowerCase("pt-PT");
+    const isCancelled = normalizedStatus === "cancelado" || normalizedStatus === "cancelada";
+    const dateKey = typeof day === "string" ? day.slice(0, 10) : day.toISOString().slice(0, 10);
+    const [year, month, date] = dateKey.split("-").map(Number);
+    const [hours, minutes] = hour.split(":").map(Number);
+    const appointmentDateTime = new Date(year, month - 1, date, hours, minutes);
+    const isUpcoming = !Number.isNaN(appointmentDateTime.getTime()) && appointmentDateTime.getTime() > Date.now();
+    const canManage = !isCancelled && isUpcoming &&
+        (normalizedStatus === "pendente" || normalizedStatus === "confirmado");
 
     return (
         <View style={{ elevation: 6 }} className="bg-white rounded-lg shadow-md p-4 mb-4">
             <View className="rounded-lg mb-2 flex-row gap-3 items-center justify-between">
                 <View className="flex-row items-center gap-2">
                     <CalendarIcon color={Colors.blue[300]} size={18} weight="fill" />
-                    <Text className="text-gray-600 text-sm font-medium">{day.toString().split("T")[0]}</Text>
+                    <Text className="text-gray-600 text-sm font-medium">{dateKey}</Text>
                 </View>
                 <View className="flex-row items-center gap-2">
                     <ClockIcon color={Colors.blue[300]} size={18} weight="fill" />
@@ -69,7 +77,7 @@ export const Booking = ({
                 </View>
             </View>
 
-            {!isCancelled ? (
+            {canManage ? (
                 <View className="flex-row items-center gap-2">
                     <TouchableOpacity
                         onPress={btnCancel}
