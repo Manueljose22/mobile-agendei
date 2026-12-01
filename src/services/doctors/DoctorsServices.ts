@@ -11,6 +11,17 @@ export const DoctorsServices = {
     }
   },
 
+  async search(query: string): Promise<IDoctorsSave[]> {
+    try {
+      const { data } = await Api.get<IDoctorsSave[]>("/doctors/search", {
+        params: { q: query },
+      });
+      return data;
+    } catch (error: any) {
+      throw new Error(error.response?.data?.message ?? "Não foi possível pesquisar médicos.");
+    }
+  },
+
   async getDoctorById(idDoctor: string): Promise<IDoctorsSave> {
     try {
       const { data } = await Api.get<IDoctorsSave>(`/doctors/${idDoctor}`);
