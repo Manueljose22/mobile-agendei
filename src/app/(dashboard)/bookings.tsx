@@ -60,7 +60,7 @@ export default function Bookings() {
       await queryClient.invalidateQueries({ queryKey: queryKeys.appointments.all });
       await queryClient.invalidateQueries({ queryKey: queryKeys.notifications.all });
     } catch (error: any) {
-      Alert.alert("Agendamento", error?.message ?? "Não foi possível cancelar o agendamento. Tenta novamente.");
+      Alert.alert("Agendamento", "Não foi possível cancelar a consulta. Verifica a tua ligação e tenta novamente.");
     } finally {
       setCancellingId(null);
     }
