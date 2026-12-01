@@ -4,6 +4,7 @@ import { specialtyIcons } from "@/src/constants/specialtyIcons";
 import { useSpecialitiesQuery } from "@/src/hooks/queries/useSpecialitiesQuery";
 import { Colors } from "@/src/styles/colors";
 import { useState } from "react";
+import { router } from "expo-router";
 import { ActivityIndicator, FlatList, RefreshControl, StatusBar, Text } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -63,6 +64,12 @@ export default function ListCategories() {
           <Category
             icon={specialtyIcons[item.name]}
             name={item.name}
+            onPress={() =>
+              router.push({
+                pathname: "/home/specialty/[id]",
+                params: { id: item.id, name: item.name },
+              })
+            }
           />
         )}
       />
