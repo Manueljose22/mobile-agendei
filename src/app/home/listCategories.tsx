@@ -1,4 +1,5 @@
 import Category from "@/src/components/categories/category";
+import { Button } from "@/src/components/button/Button";
 import { specialtyIcons } from "@/src/constants/specialtyIcons";
 import { useSpecialitiesQuery } from "@/src/hooks/queries/useSpecialitiesQuery";
 import { Colors } from "@/src/styles/colors";
@@ -34,9 +35,11 @@ export default function ListCategories() {
         <Text className="text-center text-red-500">
           Não foi possível carregar as especialidades.
         </Text>
-        <Text className="text-blue-500 mt-3" onPress={() => specialitiesQuery.refetch()}>
-          Tentar novamente
-        </Text>
+        <Button
+          text="Tentar novamente"
+          onPress={() => void specialitiesQuery.refetch()}
+          loading={specialitiesQuery.isRefetching}
+        />
       </SafeAreaView>
     );
   }
