@@ -1,4 +1,5 @@
 import DoctorAvatar from "@/src/components/avatar/doctorAvatar";
+import { Button } from "@/src/components/button/Button";
 import {
   useDoctorQuery,
   useDoctorServicesQuery,
@@ -20,12 +21,14 @@ export default function Services() {
     data: doctor,
     isLoading: isDoctorLoading,
     isError: isDoctorError,
+    isRefetching: isDoctorRefetching,
     refetch: refetchDoctor,
   } = useDoctorQuery(id);
   const {
     data: doctorServices,
     isLoading: areServicesLoading,
     isError: areServicesError,
+    isRefetching: areServicesRefetching,
     refetch: refetchServices,
   } = useDoctorServicesQuery(id);
 
@@ -38,6 +41,7 @@ export default function Services() {
 
   const isLoading = isDoctorLoading || areServicesLoading;
   const hasError = isDoctorError || areServicesError;
+  const isRefetching = isDoctorRefetching || areServicesRefetching;
 
   if (isLoading) {
     return (
@@ -52,15 +56,15 @@ export default function Services() {
     return (
       <View className="flex-1 items-center justify-center bg-white px-6">
         <Text className="text-gray-700 text-center mb-4">Não foi possível carregar os dados do médico e os serviços. Verifica a tua ligação e tenta novamente.</Text>
-        <TouchableOpacity
-          onPress={() => {
-            refetchDoctor();
-            refetchServices();
-          }}
-          className="bg-blue-500 px-5 py-3 rounded-lg"
-        >
-          <Text className="text-white font-semibold">Tentar novamente</Text>
-        </TouchableOpacity>
+        <View className="w-full">
+          <Button
+            text="Tentar novamente"
+            onPress={() => {
+              void Promise.all([refetchDoctor(), refetchServices()]);
+            }}
+            loading={isRefetching}
+          />
+        </View>
       </View>
     );
   }
@@ -110,7 +114,10 @@ export default function Services() {
 
                 <TouchableOpacity
                   onPress={() => handleSchedule(item.idService)}
-                  className="bg-blue-500 px-4 py-2 rounded-lg"
+                  className="min-h-11 min-w-20 items-center justify-center bg-blue-500 px-4 py-2 rounded-lg"
+                  accessibilityRole="button"
+                  accessibilityLabel={`Agendar ${item.title}`}
+                  accessibilityHint={`Escolher data e horário para ${item.title}`}
                 >
                   <Text className="text-white font-semibold">Agendar</Text>
                 </TouchableOpacity>
