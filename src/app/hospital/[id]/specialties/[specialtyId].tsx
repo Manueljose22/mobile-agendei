@@ -1,3 +1,4 @@
+import { Button } from "@/src/components/button/Button";
 import { HospitalDoctorCard } from "@/src/components/hospitals/HospitalCatalog";
 import { useDoctorsQuery } from "@/src/hooks/queries/useDoctorsQuery";
 import { useHospitalQuery } from "@/src/hooks/queries/useHospitalsQuery";
@@ -34,15 +35,15 @@ export default function HospitalSpecialtyDoctorsScreen() {
         <Text className="text-center text-gray-600">
           Não foi possível carregar os médicos desta especialidade.
         </Text>
-        <Text
-          className="mt-3 text-blue-600"
-          onPress={() => {
-            void hospitalQuery.refetch();
-            void doctorsQuery.refetch();
-          }}
-        >
-          Tentar novamente
-        </Text>
+        <View className="mt-3 w-full">
+          <Button
+            text="Tentar novamente"
+            onPress={() => {
+              void Promise.all([hospitalQuery.refetch(), doctorsQuery.refetch()]);
+            }}
+            loading={hospitalQuery.isRefetching || doctorsQuery.isRefetching}
+          />
+        </View>
       </View>
     );
   }
