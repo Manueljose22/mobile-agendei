@@ -39,11 +39,10 @@ export default function EditProfile() {
   const queryClient = useQueryClient();
   const { data: profile, isLoading: isLoadingProfile, error: profileError } = usePatientProfileQuery(user?.id ?? "");
   const [image, setImage] = useState<string | null>(null);
-  const [selectedGender, setGender] = useState("");
   const [isFocus, setIsFocus] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
 
-  const { register, control, reset, handleSubmit, setValue } = useForm<FormData>({
+  const { register, control, reset, handleSubmit, setValue, watch } = useForm<FormData>({
     resolver: zodResolver(schema),
     defaultValues: {
       name: "",
@@ -64,8 +63,6 @@ export default function EditProfile() {
       address: profile.address ?? "",
       gender: profile.gender ?? "",
     });
-    setGender(profile.gender ?? "");
-    setImage(profile.photo || null);
   }, [profile, reset]);
 
   useEffect(() => {
@@ -165,7 +162,7 @@ export default function EditProfile() {
         <ScrollView className="flex-1" contentContainerStyle={{ paddingHorizontal: 20 }} keyboardShouldPersistTaps="handled">
         <StatusBar barStyle="dark-content" />
         <UserAvatar
-          image={image}
+          image={image ?? profile?.photo ?? null}
           username={user?.name}
           email={user?.email}
           onPress={pickImage}
@@ -210,9 +207,8 @@ export default function EditProfile() {
               <Text className="mb-2 font-semibold">Género</Text>
               <View className="rounded-lg border-2 border-gray-300 px-2">
                 <Picker
-                  selectedValue={selectedGender}
+                  selectedValue={watch("gender")}
                   onValueChange={(value) => {
-                    setGender(value);
                     setValue("gender", value, { shouldDirty: true });
                   }}
                 >
