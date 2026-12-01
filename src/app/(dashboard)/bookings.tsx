@@ -4,11 +4,11 @@ import { useAppointmentsQuery } from "@/src/hooks/queries/useAppointmentsQuery";
 import { AppointmentServices } from "@/src/services/appointments/AppoitmentsService";
 import { IAppointmentSave } from "@/src/services/appointments/types";
 import { queryKeys } from "@/src/services/queries/queryKeys";
-import { Colors } from "@/src/styles/colors";
+import { BookingSkeletonList } from "@/src/components/skeleton/Skeleton";
 import { useQueryClient } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { useMemo, useState } from "react";
-import { ActivityIndicator, Alert, FlatList, Pressable, RefreshControl, ScrollView, Text, View } from "react-native";
+import { Alert, FlatList, Pressable, ScrollView, Text, View } from "react-native";
 
 type BookingStatus = "Pendente" | "Confirmado" | "Cancelado";
 
@@ -83,10 +83,9 @@ export default function Bookings() {
   return (
     <View className="flex-1 bg-white/40">
       {appointmentsQuery.isPending ? (
-        <View className="flex-1 items-center justify-center">
-          <ActivityIndicator size="large" color={Colors.blue[300]} />
-          <Text className="mt-3 text-gray-500">A carregar agendamentos...</Text>
-        </View>
+        <ScrollView className="flex-1" contentContainerStyle={{ flexGrow: 1 }}>
+          <BookingSkeletonList />
+        </ScrollView>
       ) : appointmentsQuery.isError ? (
         <View className="flex-1 items-center justify-center px-6">
           <Text className="text-gray-600 text-center">Não foi possível carregar os agendamentos.</Text>
@@ -96,15 +95,7 @@ export default function Bookings() {
         <ScrollView
           className="flex-1"
           contentContainerStyle={{ padding: 20, flexGrow: 1 }}
-          refreshControl={
-            <RefreshControl
-              refreshing={appointmentsQuery.isRefetching}
-              onRefresh={async () => { await appointmentsQuery.refetch(); }}
-              colors={[Colors.blue[300]]}
-              tintColor={Colors.blue[300]}
-            />
-          }
-        >
+          >
           <View className="flex-row justify-center items-center rounded-xl mb-5">
             {statusOptions.map(status => {
               const isSelected = selectedStatus === status;
