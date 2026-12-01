@@ -28,7 +28,16 @@ export const useAuthStore = create<AuthState>()(
       user: null,
       hasHydrated: false,
       setUser: (user) => {
-        queryClient.clear();
+        const currentUser = get().user;
+        const identityChanged =
+          !currentUser ||
+          currentUser.id !== user.id ||
+          currentUser.token !== user.token;
+
+        if (identityChanged) {
+          queryClient.clear();
+        }
+
         set({ user });
       },
       logout: async () => {
