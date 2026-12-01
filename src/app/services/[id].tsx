@@ -4,7 +4,6 @@ import {
   useDoctorServicesQuery,
 } from "@/src/hooks/queries/useDoctorsQuery";
 import { router, useLocalSearchParams } from "expo-router";
-import { useEffect } from "react";
 import {
   ActivityIndicator,
   FlatList,
@@ -21,14 +20,12 @@ export default function Services() {
     data: doctor,
     isLoading: isDoctorLoading,
     isError: isDoctorError,
-    error: doctorError,
     refetch: refetchDoctor,
   } = useDoctorQuery(id);
   const {
     data: doctorServices,
     isLoading: areServicesLoading,
     isError: areServicesError,
-    error: servicesError,
     refetch: refetchServices,
   } = useDoctorServicesQuery(id);
 
@@ -42,15 +39,6 @@ export default function Services() {
   const isLoading = isDoctorLoading || areServicesLoading;
   const hasError = isDoctorError || areServicesError;
 
-  useEffect(() => {
-    if (isDoctorError) {
-      console.log("Erro ao carregar dados do médico:", doctorError);
-    }
-    if (areServicesError) {
-      console.log("Erro ao carregar serviços do médico:", servicesError);
-    }
-  }, [isDoctorError, areServicesError, doctorError, servicesError]);
-
   if (isLoading) {
     return (
       <View className="flex-1 items-center justify-center bg-white">
@@ -61,15 +49,9 @@ export default function Services() {
   }
 
   if (hasError || !doctor) {
-    const message = doctorError instanceof Error
-      ? doctorError.message
-      : servicesError instanceof Error
-        ? servicesError.message
-        : "Não foi possível carregar os dados.";
-
     return (
       <View className="flex-1 items-center justify-center bg-white px-6">
-        <Text className="text-gray-700 text-center mb-4">{message}</Text>
+        <Text className="text-gray-700 text-center mb-4">Não foi possível carregar os dados do médico e os serviços. Verifica a tua ligação e tenta novamente.</Text>
         <TouchableOpacity
           onPress={() => {
             refetchDoctor();
