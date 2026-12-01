@@ -5,8 +5,8 @@ import {
   useDoctorServicesQuery,
 } from "@/src/hooks/queries/useDoctorsQuery";
 import { router, useLocalSearchParams } from "expo-router";
+import { ServicesSkeleton } from "@/src/components/skeleton/Skeleton";
 import {
-  ActivityIndicator,
   FlatList,
   ScrollView,
   StatusBar,
@@ -44,12 +44,7 @@ export default function Services() {
   const isRefetching = isDoctorRefetching || areServicesRefetching;
 
   if (isLoading) {
-    return (
-      <View className="flex-1 items-center justify-center bg-white">
-        <ActivityIndicator size="large" color="#3B82F6" />
-        <Text className="text-gray-500 mt-3">A carregar serviços...</Text>
-      </View>
-    );
+    return <ScrollView className="flex-1 bg-white"><ServicesSkeleton /></ScrollView>;
   }
 
   if (hasError || !doctor) {
