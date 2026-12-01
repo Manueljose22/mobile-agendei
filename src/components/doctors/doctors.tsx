@@ -1,6 +1,6 @@
 import { useDoctorsQuery } from "@/src/hooks/queries/useDoctorsQuery";
 import { Link } from "expo-router";
-import { ActivityIndicator, FlatList, Image, Text, View } from "react-native";
+import { ActivityIndicator, FlatList, Image, Pressable, Text, View } from "react-native";
 
 type DoctorsProps = {
   columns?: number;
@@ -25,9 +25,14 @@ export default function Doctors({ columns, horizontal }: DoctorsProps) {
         <Text className="text-center text-red-500">
           Não foi possível carregar os médicos.
         </Text>
-        <Text className="text-blue-500 mt-3" onPress={() => doctorsQuery.refetch()}>
-          Tentar novamente
-        </Text>
+        <Pressable
+          className="mt-3"
+          accessibilityRole="button"
+          accessibilityLabel="Tentar carregar os médicos novamente"
+          onPress={() => doctorsQuery.refetch()}
+        >
+          <Text className="text-blue-500">Tentar novamente</Text>
+        </Pressable>
       </View>
     );
   }
