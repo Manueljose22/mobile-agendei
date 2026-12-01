@@ -8,7 +8,7 @@ import { Link, router } from "expo-router";
 import { EyeClosedIcon, EyeIcon, LockIcon, UserIcon } from "phosphor-react-native";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { Alert, Image, Pressable, StatusBar, Text, View } from "react-native";
+import { Alert, Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, StatusBar, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { z } from "zod";
 
@@ -46,7 +46,9 @@ export default function SignIn() {
   };
 
   return (
-    <SafeAreaView className="flex-1 flex-col justify-around p-6">
+    <SafeAreaView className="flex-1">
+      <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === "ios" ? "padding" : undefined}>
+      <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: "space-around" }} keyboardShouldPersistTaps="handled" className="p-6">
       <StatusBar />
       <Header />
 
@@ -105,6 +107,8 @@ export default function SignIn() {
           <Text className="text-blue-600">Criar conta.</Text>
         </Link>
       </View>
+    </ScrollView>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
