@@ -2,6 +2,9 @@ import UserAvatar from "@/src/components/avatar/userAvatar";
 import { SkeletonBlock } from "@/src/components/skeleton/Skeleton";
 import { Input } from "@/src/components/input/Input";
 import { PatientsServices } from "@/src/services/patient/PatientServices";
+import { usePatientProfileQuery } from "@/src/hooks/queries/usePatientProfileQuery";
+import { queryKeys } from "@/src/services/queries/queryKeys";
+import { useQueryClient } from "@tanstack/react-query";
 import { useAuthStore } from "@/src/store/useAuthStore";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Picker } from "@react-native-picker/picker";
@@ -33,10 +36,11 @@ const formatDate = (value?: string | Date | null) => {
 export default function EditProfile() {
   const user = useAuthStore((state) => state.user);
   const setUser = useAuthStore((state) => state.setUser);
+  const queryClient = useQueryClient();
+  const { data: profile, isLoading: isLoadingProfile, error: profileError } = usePatientProfileQuery(user?.id ?? "");
   const [image, setImage] = useState<string | null>(null);
   const [selectedGender, setGender] = useState("");
   const [isFocus, setIsFocus] = useState<string | null>(null);
-  const [isLoadingProfile, setIsLoadingProfile] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
 
   const { register, control, reset, handleSubmit, setValue } = useForm<FormData>({
@@ -51,39 +55,26 @@ export default function EditProfile() {
   });
 
   useEffect(() => {
-    let active = true;
+    if (!profile) return;
 
-    const loadProfile = async () => {
-      try {
-        const profile = await PatientsServices.Profile();
-        if (!active) return;
+    reset({
+      name: profile.name ?? "",
+      phone: profile.phone ?? "",
+      dateBirth: formatDate(profile.dateBirth),
+      address: profile.address ?? "",
+      gender: profile.gender ?? "",
+    });
+    setGender(profile.gender ?? "");
+    setImage(profile.photo || null);
+  }, [profile, reset]);
 
-        reset({
-          name: profile.name ?? "",
-          phone: profile.phone ?? "",
-          dateBirth: formatDate(profile.dateBirth),
-          address: profile.address ?? "",
-          gender: profile.gender ?? "",
-        });
-        setGender(profile.gender ?? "");
-        setImage(profile.photo || null);
-      } catch (error) {
-        if (active) {
-          Alert.alert(
-            "Não foi possível carregar o perfil",
-            error instanceof Error ? error.message : "Tente novamente."
-          );
-        }
-      } finally {
-        if (active) setIsLoadingProfile(false);
-      }
-    };
-
-    void loadProfile();
-    return () => {
-      active = false;
-    };
-  }, [reset]);
+  useEffect(() => {
+    if (!profileError) return;
+    Alert.alert(
+      "Não foi possível carregar o perfil",
+      profileError instanceof Error ? profileError.message : "Tente novamente."
+    );
+  }, [profileError]);
 
   const pickImage = async () => {
     const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
@@ -149,7 +140,9 @@ export default function EditProfile() {
         await PatientsServices.updateProfile(user.id, profileData);
       }
 
-      setUser({ ...user, name: values.name.trim() });
+      const updatedProfile = await PatientsServices.Profile();
+      queryClient.setQueryData(queryKeys.patient.profile(user.id), updatedProfile);
+      setUser({ ...user, name: updatedProfile.name });
       Alert.alert("Perfil actualizado", "Os seus dados foram guardados com sucesso.", [
         {
           text: "OK",
