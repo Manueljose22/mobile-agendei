@@ -33,7 +33,7 @@ const slides = [
     description:
       "Consulta perfis, especialidades, experiência e os serviços disponíveis em cada hospital.",
     icon: "person-outline",
-    accentIcon: "stethoscope",
+    accentIcon: "medkit-outline",
     accentLabel: "Perfil do médico",
     badgeIcon: "star-outline",
     badgeLabel: "Informação num só lugar",
