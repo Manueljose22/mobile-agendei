@@ -145,10 +145,12 @@ export default function Schedule() {
                 await AppointmentServices.Reschedule(idAppointment, { bookingDate: seletedDate, bookingHour: seletedHour });
                 await queryClient.invalidateQueries({ queryKey: queryKeys.appointments.all });
                 await queryClient.invalidateQueries({ queryKey: queryKeys.notifications.all });
+                await queryClient.invalidateQueries({ queryKey: ["doctors", doctorId, "availability"] });
                 router.replace("/(dashboard)/bookings");
             } else {
                 await AppointmentServices.Create({ doctorId, serviceId: idService, bookingDate: seletedDate, bookingHour: seletedHour });
                 await queryClient.invalidateQueries({ queryKey: queryKeys.appointments.all });
+                await queryClient.invalidateQueries({ queryKey: ["doctors", doctorId, "availability"] });
                 setVisible(true);
             }
         } catch {
