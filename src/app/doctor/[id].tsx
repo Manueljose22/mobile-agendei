@@ -11,7 +11,7 @@ import { ActivityIndicator, ScrollView, Text, TouchableOpacity, View } from "rea
 export default function DoctorServices() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const [readMore, setReadMore] = useState(false);
-  const { data: doctor, isLoading, isError, error, refetch } = useDoctorQuery(id);
+  const { data: doctor, isLoading, isError, refetch } = useDoctorQuery(id);
 
   if (isLoading) {
     return (
@@ -26,7 +26,7 @@ export default function DoctorServices() {
     return (
       <View className="flex-1 items-center justify-center bg-white px-6">
         <Text className="text-gray-700 text-center mb-4">
-          {error instanceof Error ? error.message : "Não foi possível carregar os dados do médico."}
+          Não foi possível carregar os dados do médico. Verifica a tua ligação e tenta novamente.
         </Text>
         <TouchableOpacity
           onPress={() => refetch()}
