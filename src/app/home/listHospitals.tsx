@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import {
   ActivityIndicator,
   FlatList,
+  Pressable,
   RefreshControl,
   Text,
   TextInput,
@@ -45,13 +46,16 @@ export default function ListHospitals() {
     return (
       <View className="flex-1 items-center justify-center bg-slate-50 px-6">
         <Text className="text-gray-600 text-center mb-4">
-          {hospitalsQuery.error instanceof Error
-            ? hospitalsQuery.error.message
-            : "Não foi possível carregar os hospitais."}
+          Não foi possível carregar os hospitais. Verifica a tua ligação e tenta novamente.
         </Text>
-        <Text className="text-blue-600 font-medium" onPress={() => hospitalsQuery.refetch()}>
-          Tentar novamente
-        </Text>
+        <Pressable
+          onPress={() => hospitalsQuery.refetch()}
+          accessibilityRole="button"
+          accessibilityLabel="Tentar carregar os hospitais novamente"
+          className="px-4 py-3"
+        >
+          <Text className="text-blue-600 font-medium">Tentar novamente</Text>
+        </Pressable>
       </View>
     );
   }
@@ -76,6 +80,10 @@ export default function ListHospitals() {
           onChangeText={setSearch}
           placeholder="Pesquisar por hospital ou endereço"
           placeholderTextColor="#9CA3AF"
+          accessibilityLabel="Pesquisar hospitais por nome ou endereço"
+          autoCapitalize="none"
+          autoCorrect={false}
+          returnKeyType="search"
           className="bg-white border border-gray-200 rounded-xl px-4 py-3 mb-5 text-gray-800"
         />
       }
