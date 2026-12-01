@@ -18,7 +18,14 @@ export type IDoctorScheduleException = {
   reason?: string | null;
 };
 
+export type IDoctorBookedPeriod = {
+  date: string;
+  startMinute: number;
+  endMinute: number;
+};
+
 export type IDoctorAvailabilityResponse = {
   availabilities: IDoctorAvailabilityPeriod[];
   exceptions: IDoctorScheduleException[];
+  bookedPeriods: IDoctorBookedPeriod[];
 };
