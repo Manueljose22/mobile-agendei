@@ -24,7 +24,7 @@ import {
 } from "react-native";
 
 export default function Home() {
-  const [selectedOption, setSelectedOption] = useState<string | null>(null);
+  const [, setSelectedOption] = useState<string | null>(null);
   const doctorsQuery = useDoctorsQuery();
   const specialitiesQuery = useSpecialitiesQuery();
   const hospitalsQuery = useHospitalsQuery();
