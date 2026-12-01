@@ -47,7 +47,7 @@ export default function Bookings() {
     });
   };
 
-  const cancelBooking = async (id: string) => {
+  const cancelBooking = async (id: string, doctorId: string) => {
     if (cancellingId) return;
     setCancellingId(id);
     try {
@@ -60,6 +60,7 @@ export default function Bookings() {
       );
       await queryClient.invalidateQueries({ queryKey: queryKeys.appointments.all });
       await queryClient.invalidateQueries({ queryKey: queryKeys.notifications.all });
+      await queryClient.invalidateQueries({ queryKey: ["doctors", doctorId, "availability"] });
     } catch {
       Alert.alert("Agendamento", "Não foi possível cancelar a consulta. Verifica a tua ligação e tenta novamente.");
     } finally {
@@ -67,14 +68,14 @@ export default function Bookings() {
     }
   };
 
-  const confirmCancelBooking = (id: string) => {
+  const confirmCancelBooking = (id: string, doctorId: string) => {
     if (cancellingId) return;
     Alert.alert(
       "Cancelar consulta",
       "Tens a certeza de que pretendes cancelar esta consulta? Esta acção não pode ser desfeita.",
       [
         { text: "Manter consulta", style: "cancel" },
-        { text: "Sim, cancelar", style: "destructive", onPress: () => { void cancelBooking(id); } }
+        { text: "Sim, cancelar", style: "destructive", onPress: () => { void cancelBooking(id, doctorId); } }
       ]
     );
   };
@@ -152,7 +153,7 @@ export default function Bookings() {
                 doctor={item.doctor}
                 hospital={item.hospitalname}
                 status={item.status}
-                btnCancel={() => confirmCancelBooking(item.id)}
+                btnCancel={() => confirmCancelBooking(item.id, item.idDoctor)}
                 btnUpdate={() => updateBooking(item.id, item.idDoctor, item.idService)}
                 isCancelling={cancellingId === item.id}
                 actionsDisabled={cancellingId !== null}
