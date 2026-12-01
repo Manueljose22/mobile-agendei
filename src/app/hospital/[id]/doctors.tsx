@@ -1,9 +1,10 @@
 import { HospitalDoctorCard } from "@/src/components/hospitals/HospitalCatalog";
+import { DoctorSkeletonRow } from "@/src/components/skeleton/Skeleton";
 import { useDoctorsQuery } from "@/src/hooks/queries/useDoctorsQuery";
 import { useHospitalQuery } from "@/src/hooks/queries/useHospitalsQuery";
 import { Colors } from "@/src/styles/colors";
 import { useLocalSearchParams } from "expo-router";
-import { ActivityIndicator, FlatList, Pressable, RefreshControl, Text, View } from "react-native";
+import { FlatList, Pressable, RefreshControl, Text, View } from "react-native";
 
 export default function HospitalDoctorsScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -15,9 +16,9 @@ export default function HospitalDoctorsScreen() {
 
   if (hospitalQuery.isPending || doctorsQuery.isPending) {
     return (
-      <View className="flex-1 items-center justify-center bg-white">
-        <ActivityIndicator size="large" color={Colors.blue[300]} />
-        <Text className="mt-3 text-gray-500">A carregar médicos...</Text>
+      <View className="flex-1 bg-slate-50 px-5 pt-5">
+        <View className="h-6 w-48 rounded-md bg-slate-200 mb-5" />
+        {[0, 1, 2, 3].map((item) => <DoctorSkeletonRow key={item} />)}
       </View>
     );
   }
