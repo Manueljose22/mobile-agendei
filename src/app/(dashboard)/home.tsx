@@ -9,7 +9,6 @@ import { useHospitalsQuery } from "@/src/hooks/queries/useHospitalsQuery";
 import { useSpecialitiesQuery } from "@/src/hooks/queries/useSpecialitiesQuery";
 import { useNotificationsQuery } from "@/src/hooks/queries/useNotificationsQuery";
 import { useAuthStore } from "@/src/store/useAuthStore";
-import { Colors } from "@/src/styles/colors";
 import { DoctorSkeletonRow, HospitalSkeletonRow, SpecialtySkeletonRow } from "@/src/components/skeleton/Skeleton";
 import { Link, router } from "expo-router";
 import { BellSimpleIcon } from "phosphor-react-native";
@@ -18,7 +17,6 @@ import {
     FlatList,
     Image,
     Pressable,
-    RefreshControl,
     ScrollView,
     StatusBar,
     Text,
@@ -39,14 +37,6 @@ export default function Home() {
   const specialities = specialitiesQuery.data ?? [];
   const hospitals = hospitalsQuery.data ?? [];
 
-  const refreshData = async () => {
-    await Promise.all([
-      doctorsQuery.refetch(),
-      specialitiesQuery.refetch(),
-      hospitalsQuery.refetch(),
-    ]);
-  };
-
   const searchTerm = search?.trim().toLowerCase();
   const filteredDoctors = doctors.filter((doctor) => {
     const matchesSearch =
@@ -64,18 +54,6 @@ export default function Home() {
     <ScrollView
       showsVerticalScrollIndicator={false}
       className="flex-1 py-5 px-6 bg-slate-50"
-      refreshControl={
-        <RefreshControl
-          refreshing={
-            doctorsQuery.isRefetching ||
-            specialitiesQuery.isRefetching ||
-            hospitalsQuery.isRefetching
-          }
-          onRefresh={refreshData}
-          tintColor={Colors.blue[300]}
-          colors={[Colors.blue[300]]}
-        />
-      }
     >
       <StatusBar barStyle="dark-content" />
       <View className="flex flex-row justify-between items-center mt-5">
