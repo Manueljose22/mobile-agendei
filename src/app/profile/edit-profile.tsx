@@ -1,4 +1,5 @@
 import UserAvatar from "@/src/components/avatar/userAvatar";
+import { SkeletonBlock } from "@/src/components/skeleton/Skeleton";
 import { Input } from "@/src/components/input/Input";
 import { PatientsServices } from "@/src/services/patient/PatientServices";
 import { useAuthStore } from "@/src/store/useAuthStore";
@@ -178,9 +179,15 @@ export default function EditProfile() {
         />
 
         {isLoadingProfile ? (
-          <View className="py-10 items-center">
-            <ActivityIndicator size="large" />
-            <Text className="mt-3 text-gray-500">A carregar os seus dados...</Text>
+          <View className="mt-8">
+            {[0, 1, 2, 3, 4].map((item) => (
+              <View key={item} className="mb-5">
+                <SkeletonBlock className="w-32 h-4 mb-3 rounded-md" />
+                <SkeletonBlock className="w-full h-12 rounded-lg" />
+                {item === 2 ? <SkeletonBlock className="w-28 h-3 mt-2 rounded-md" /> : null}
+              </View>
+            ))}
+            <SkeletonBlock className="w-full h-14 mt-2 rounded-lg" />
           </View>
         ) : (
           <View className="mt-8">
