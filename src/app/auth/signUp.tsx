@@ -70,7 +70,7 @@ export default function SignUp() {
           <UserIcon color="#212121" size={25} weight="regular" />
           <Input className="w-[260px] text-base" {...register("name")} name="name"
             placeholder="Ex: António Costa" onFocus={() => setIsFocus("name")}
-            blur={() => setIsFocus(null)} KeyboardType="default" control={control} />
+            blur={() => setIsFocus(null)} KeyboardType="default" textContentType="name" returnKeyType="next" control={control} />
         </View>
         {errors.name && <Text className="text-small text-red-400">{errors.name.message}</Text>}
 
@@ -78,7 +78,7 @@ export default function SignUp() {
           <EnvelopeIcon color="#212121" size={25} weight="regular" />
           <Input className="w-[260px] text-base" {...register("email")} name="email"
             placeholder="exemplo@email.com" onFocus={() => setIsFocus("email")}
-            blur={() => setIsFocus(null)} KeyboardType="email-address" control={control} />
+            blur={() => setIsFocus(null)} KeyboardType="email-address" autoCapitalize="none" autoCorrect={false} textContentType="emailAddress" returnKeyType="next" control={control} />
         </View>
         {errors.email && <Text className="text-small text-red-400">{errors.email.message}</Text>}
 
@@ -87,6 +87,7 @@ export default function SignUp() {
           <Input className="w-3/4 text-base" placeholder="******"
             onFocus={() => setIsFocus("password")} blur={() => setIsFocus(null)}
             secureTextEntry={!isShowPass} control={control} KeyboardType="default"
+            autoCapitalize="none" autoCorrect={false} textContentType="newPassword" returnKeyType="next"
             {...register("password")} name="password" />
           <Pressable onPress={() => setIsShowPass(!isShowPass)}>
             {isShowPass ? <EyeIcon color="#212121" size={25} weight="regular" />
@@ -100,7 +101,8 @@ export default function SignUp() {
           <Input className="w-3/4 text-base" {...register("confirmpassword")}
             name="confirmpassword" placeholder="******"
             onFocus={() => setIsFocus("confirmpassword")} blur={() => setIsFocus(null)}
-            secureTextEntry={!isShowPass} control={control} KeyboardType="default" />
+            secureTextEntry={!isShowPass} control={control} KeyboardType="default"
+            autoCapitalize="none" autoCorrect={false} textContentType="newPassword" returnKeyType="done" />
           <Pressable onPress={() => setIsShowPass(!isShowPass)}>
             {isShowPass ? <EyeIcon color="#212121" size={25} weight="regular" />
               : <EyeClosedIcon color="#212121" size={25} weight="regular" />}
