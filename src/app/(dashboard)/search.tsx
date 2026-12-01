@@ -156,7 +156,7 @@ export default function GlobalSearchScreen() {
           accessibilityLabel="Voltar"
           className="mr-3"
         >
-          <ArrowLeftIcon size={25} color={Colors.gray[700]} />
+          <ArrowLeftIcon size={25} color={"#323434"} />
         </Pressable>
         <Text className="text-xl font-semibold text-gray-800">Pesquisar</Text>
       </View>
