@@ -79,6 +79,7 @@ export default function Schedule() {
     const appointmentsQuery = useAppointmentsQuery();
     const currentAppointment = idAppointment ? appointmentsQuery.data?.find(item => item.id === idAppointment) : undefined;
     const isCurrentAppointmentLoading = Boolean(idAppointment) && appointmentsQuery.isLoading;
+    const isCurrentAppointmentMissing = Boolean(idAppointment) && !isCurrentAppointmentLoading && !appointmentsQuery.isError && !currentAppointment;
     const selectedService = doctorServices?.find(service => service.idService === idService);
     const serviceDuration = selectedService?.durationMinutes;
     const hasValidServiceDuration = Number.isInteger(serviceDuration) && (serviceDuration ?? 0) > 0;
@@ -166,12 +167,13 @@ export default function Schedule() {
 
         {isCurrentAppointmentLoading ? <Text className="text-gray-600 py-4">A carregar a consulta actual...</Text> : null}
         {idAppointment && appointmentsQuery.isError ? <View className="py-3"><Text className="text-red-600 mb-2">Não foi possível carregar a consulta que pretendes reagendar.</Text><Button loading={appointmentsQuery.isRefetching} text="Tentar novamente" onPress={() => void appointmentsQuery.refetch()} /></View> : null}
+        {isCurrentAppointmentMissing ? <View className="py-3"><Text className="text-gray-600 mb-3">Esta consulta já não está disponível para reagendamento. Actualiza a lista de agendamentos e tenta novamente.</Text><Button loading={false} text="Voltar aos meus agendamentos" onPress={() => router.replace("/(dashboard)/bookings")} /></View> : null}
         {isServicesLoading ? <Text className="text-gray-600 py-4">A carregar informações do serviço...</Text> : null}
         {isServicesError ? <View className="py-3"><Text className="text-red-600 mb-2">Não foi possível carregar a duração do serviço.</Text><Button loading={false} text="Tentar novamente" onPress={() => void refetchServices()} /></View> : null}
         {!isServicesLoading && !isServicesError && !hasValidServiceDuration ? <Text className="text-gray-600 py-4">Não foi possível identificar a duração deste serviço. Volta à lista de serviços e selecciona-o novamente.</Text> : null}
         {isLoading ? <Text className="text-gray-600 py-4">A carregar disponibilidade...</Text> : null}
         {isError ? <View className="py-3"><Text className="text-red-600 mb-2">Não foi possível carregar os horários.</Text><Button loading={false} text="Tentar novamente" onPress={() => refetch()} /></View> : null}
-        {!isCurrentAppointmentLoading && !(idAppointment && appointmentsQuery.isError) && !isServicesLoading && !isServicesError && hasValidServiceDuration && !isLoading && !isError && availableDates.size === 0 ? <View className="py-4"><Text className="text-gray-600 mb-3">{idAppointment ? "Não existem horários disponíveis nos próximos 90 dias. O teu agendamento actual mantém-se como está. Podes voltar e cancelá-lo se a data já não for conveniente." : "Sem disponibilidade nos próximos 90 dias."}</Text>{idAppointment ? <Button loading={false} text="Voltar aos meus agendamentos" onPress={() => router.replace("/(dashboard)/bookings")} /> : null}</View> : null}
+        {!isCurrentAppointmentLoading && !isCurrentAppointmentMissing && !(idAppointment && appointmentsQuery.isError) && !isServicesLoading && !isServicesError && hasValidServiceDuration && !isLoading && !isError && availableDates.size === 0 ? <View className="py-4"><Text className="text-gray-600 mb-3">{idAppointment ? "Não existem horários disponíveis nos próximos 90 dias. O teu agendamento actual mantém-se como está. Podes voltar e cancelá-lo se a data já não for conveniente." : "Sem disponibilidade nos próximos 90 dias."}</Text>{idAppointment ? <Button loading={false} text="Voltar aos meus agendamentos" onPress={() => router.replace("/(dashboard)/bookings")} /> : null}</View> : null}
 
         {!isCurrentAppointmentLoading && !(idAppointment && appointmentsQuery.isError) && !isServicesLoading && !isServicesError && hasValidServiceDuration && !isLoading && !isError && availableDates.size > 0 ? (
             <>
