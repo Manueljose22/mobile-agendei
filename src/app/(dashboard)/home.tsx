@@ -12,7 +12,7 @@ import { useAuthStore } from "@/src/store/useAuthStore";
 import { DoctorSkeletonRow, HospitalSkeletonRow, SpecialtySkeletonRow } from "@/src/components/skeleton/Skeleton";
 import { Link, router } from "expo-router";
 import { BellSimpleIcon } from "phosphor-react-native";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import {
     FlatList,
     Image,
@@ -37,18 +37,21 @@ export default function Home() {
   const specialities = specialitiesQuery.data ?? [];
   const hospitals = hospitalsQuery.data ?? [];
 
-  const searchTerm = search?.trim().toLowerCase();
-  const filteredDoctors = doctors.filter((doctor) => {
-    const matchesSearch =
-      !searchTerm ||
-      doctor.name.toLowerCase().includes(searchTerm) ||
-      doctor.Specialty?.name?.toLowerCase().includes(searchTerm);
+  const filteredDoctors = useMemo(() => {
+    const searchTerm = search?.trim().toLowerCase();
 
-    const matchesSpeciality =
-      !selectedOption || doctor.Specialty?.name === selectedOption;
+    return doctors.filter((doctor) => {
+      const matchesSearch =
+        !searchTerm ||
+        doctor.name.toLowerCase().includes(searchTerm) ||
+        doctor.Specialty?.name?.toLowerCase().includes(searchTerm);
 
-    return matchesSearch && matchesSpeciality;
-  });
+      const matchesSpeciality =
+        !selectedOption || doctor.Specialty?.name === selectedOption;
+
+      return matchesSearch && matchesSpeciality;
+    });
+  }, [doctors, search, selectedOption]);
 
   return (
     <ScrollView
