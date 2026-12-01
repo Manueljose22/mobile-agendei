@@ -24,7 +24,7 @@ export function HospitalSpecialtyCard({
       }}
       asChild
     >
-      <Pressable className={`${layout === "grid" ? "flex-1" : "w-36"} rounded-2xl border border-gray-100 bg-white p-4 active:opacity-70`}>
+      <Pressable accessibilityRole="link" accessibilityLabel={`Ver médicos da especialidade ${name}`} className={`${layout === "grid" ? "flex-1" : "w-36"} rounded-2xl border border-gray-100 bg-white p-4 active:opacity-70`}>
         <View style={{ elevation: 5 }} className="h-36 mb-4 flex flex-col  me-3 rounded-lg py-4 shadow-md shadow-slate-500h-10 w-10 items-center justify-center  bg-blue-50">
           {specialtyIcons[name] ?? (
             <Text className="text-xl font-semibold text-blue-600">
@@ -44,7 +44,7 @@ export function HospitalSpecialtyCard({
 export function HospitalDoctorCard({ doctor, layout = "horizontal" }: { doctor: IDoctorsSave; layout?: "horizontal" | "grid" }) {
   return (
     <Link href={{ pathname: "/doctor/[id]", params: { id: doctor.id } }} asChild>
-      <Pressable className={`${layout === "grid" ? "flex-1" : "w-40"} rounded-2xl border border-gray-100 bg-white p-3 active:opacity-70`}>
+      <Pressable accessibilityRole="link" accessibilityLabel={`Ver perfil do médico ${doctor.name}`} className={`${layout === "grid" ? "flex-1" : "w-40"} rounded-2xl border border-gray-100 bg-white p-3 active:opacity-70`}>
         <Image
           source={{
             uri:
