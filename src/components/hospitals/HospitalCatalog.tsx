@@ -56,6 +56,8 @@ export function HospitalDoctorCard({
   doctor: IDoctorsSave;
   layout?: "horizontal" | "grid";
 }) {
+  const isGrid = layout === "grid";
+
   return (
     <Link
       href={{ pathname: "/doctor/[id]", params: { id: doctor.id } }}
@@ -64,23 +66,27 @@ export function HospitalDoctorCard({
       <Pressable
         accessibilityRole="link"
         accessibilityLabel={`Ver perfil do médico ${doctor.name}`}
-        className={layout === "grid" ? "flex-1 p-4 bg-gray-200 rounded-2xl mb-4" : "mr-8 p-4 bg-gray-200 rounded-2xl mb-4"}
+        className={
+          isGrid
+            ? "p-4 bg-gray-200 rounded-2xl mb-4"
+            : "mr-8 p-4 bg-gray-200 rounded-2xl mb-4"
+        }
       >
-        <View className="flex-col items-center">
+        <View className="flex flex-col items-center">
           <Image
+            className={isGrid ? "w-36 h-44 rounded-2xl" : "w-32 h-40 rounded-2xl"}
+            resizeMode="cover"
             source={{
               uri:
                 doctor.photo ??
                 "https://cdn-icons-png.flaticon.com/512/6210/6210017.png",
             }}
-            className={layout === "grid" ? "w-full h-40 rounded-2xl" : "w-32 h-40 rounded-2xl"}
-            resizeMode="cover"
           />
           <View className="mt-2">
-            <Text className="text-base font-medium text-center" numberOfLines={1}>
+            <Text className="text-base font-medium text-center">
               {doctor.name}
             </Text>
-            <Text className="text-gray-600 font-medium text-center" numberOfLines={2}>
+            <Text className="text-gray-600 font-medium text-center">
               {doctor.Specialty?.name ?? "Especialidade não indicada"}
             </Text>
           </View>
