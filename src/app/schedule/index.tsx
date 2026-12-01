@@ -163,10 +163,14 @@ export default function Schedule() {
         }
     };
 
+    if (isLoading || isServicesLoading || isCurrentAppointmentLoading) {
+        return <SafeAreaView className="flex-1 bg-white"><StatusBar barStyle="dark-content" /><ScrollView><AvailabilitySkeleton /></ScrollView></SafeAreaView>;
+    }
+
     return <SafeAreaView className="flex-1 bg-white p-6">
         <StatusBar barStyle="dark-content" />
 
-        {isCurrentAppointmentLoading ? <Text className="text-gray-600 py-4">A carregar a consulta actual...</Text> : null}
+        
         {idAppointment && appointmentsQuery.isError ? <View className="py-3"><Text className="text-red-600 mb-2">Não foi possível carregar a consulta que pretendes reagendar.</Text><Button loading={appointmentsQuery.isRefetching} text="Tentar novamente" onPress={() => void appointmentsQuery.refetch()} /></View> : null}
         {isCurrentAppointmentMissing ? <View className="py-3"><Text className="text-gray-600 mb-3">Esta consulta já não está disponível para reagendamento. Actualiza a lista de agendamentos e tenta novamente.</Text><Button loading={false} text="Voltar aos meus agendamentos" onPress={() => router.replace("/(dashboard)/bookings")} /></View> : null}
         
