@@ -13,6 +13,19 @@ export const HospitalsServices = {
     }
   },
 
+  async search(query: string): Promise<IHospital[]> {
+    try {
+      const { data } = await Api.get<IHospital[] | null>("/hospitals/search", {
+        params: { q: query },
+      });
+      return data ?? [];
+    } catch (error: any) {
+      throw new Error(
+        error.response?.data?.message ?? "Não foi possível pesquisar hospitais."
+      );
+    }
+  },
+
   async getById(id: string): Promise<IHospital> {
     try {
       const { data } = await Api.get<IHospital>(`/hospitals/${id}`);
