@@ -187,21 +187,21 @@ export default function EditProfile() {
             <View className="mb-5">
               <Text className="mb-2 font-semibold">Nome</Text>
               <View className={`rounded-lg border-2 px-2 ${isFocus === "name" ? "border-blue-400" : "border-gray-300"}`}>
-                <Input className="w-full text-base" {...register("name")} name="name" KeyboardType="default" control={control} onFocus={() => setIsFocus("name")} blur={() => setIsFocus(null)} />
+                <Input className="w-full text-base" {...register("name")} name="name" KeyboardType="default" autoCapitalize="words" autoCorrect={false} textContentType="name" returnKeyType="next" accessibilityLabel="Nome completo" control={control} onFocus={() => setIsFocus("name")} blur={() => setIsFocus(null)} />
               </View>
             </View>
 
             <View className="mb-5">
               <Text className="mb-2 font-semibold">Telemóvel</Text>
               <View className={`rounded-lg border-2 px-2 ${isFocus === "phone" ? "border-blue-400" : "border-gray-300"}`}>
-                <Input className="w-full text-base" {...register("phone")} name="phone" KeyboardType="phone-pad" control={control} onFocus={() => setIsFocus("phone")} blur={() => setIsFocus(null)} />
+                <Input className="w-full text-base" {...register("phone")} name="phone" KeyboardType="phone-pad" textContentType="telephoneNumber" returnKeyType="next" accessibilityLabel="Número de telemóvel" control={control} onFocus={() => setIsFocus("phone")} blur={() => setIsFocus(null)} />
               </View>
             </View>
 
             <View className="mb-5">
               <Text className="mb-2 font-semibold">Data de nascimento</Text>
               <View className={`rounded-lg border-2 px-2 ${isFocus === "dateBirth" ? "border-blue-400" : "border-gray-300"}`}>
-                <Input className="w-full text-base" {...register("dateBirth")} name="dateBirth" placeholder="AAAA-MM-DD" KeyboardType="numbers-and-punctuation" control={control} onFocus={() => setIsFocus("dateBirth")} blur={() => setIsFocus(null)} />
+                <Input className="w-full text-base" {...register("dateBirth")} name="dateBirth" placeholder="AAAA-MM-DD" KeyboardType="numbers-and-punctuation" returnKeyType="next" accessibilityLabel="Data de nascimento, formato ano mês dia" control={control} onFocus={() => setIsFocus("dateBirth")} blur={() => setIsFocus(null)} />
               </View>
               <Text className="mt-1 text-xs text-gray-500">Formato: AAAA-MM-DD</Text>
             </View>
@@ -226,14 +226,17 @@ export default function EditProfile() {
             <View className="mb-7">
               <Text className="mb-2 font-semibold">Endereço</Text>
               <View className={`rounded-lg border-2 px-2 ${isFocus === "address" ? "border-blue-400" : "border-gray-300"}`}>
-                <Input className="w-full text-base" {...register("address")} name="address" KeyboardType="default" control={control} onFocus={() => setIsFocus("address")} blur={() => setIsFocus(null)} />
+                <Input className="w-full text-base" {...register("address")} name="address" KeyboardType="default" autoCapitalize="sentences" returnKeyType="done" accessibilityLabel="Endereço" control={control} onFocus={() => setIsFocus("address")} blur={() => setIsFocus(null)} />
               </View>
             </View>
 
             <Pressable
-              disabled={isSaving}
+              disabled={isSaving || isLoadingProfile}
               onPress={() => { void handleSubmit(onSubmit)(); }}
-              className={`mb-8 items-center rounded-lg py-4 ${isSaving ? "bg-blue-300" : "bg-blue-600"}`}
+              accessibilityRole="button"
+              accessibilityLabel={isSaving ? "A guardar alterações" : "Guardar alterações"}
+              accessibilityState={{ disabled: isSaving || isLoadingProfile, busy: isSaving }}
+              className={`mb-8 items-center rounded-lg py-4 ${isSaving || isLoadingProfile ? "bg-blue-300" : "bg-blue-600"}`}
             >
               {isSaving ? (
                 <ActivityIndicator color="#FFFFFF" />
