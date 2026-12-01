@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useState } from "react";
 import { Animated, View } from "react-native";
 
 type SkeletonBlockProps = {
@@ -6,7 +6,7 @@ type SkeletonBlockProps = {
 };
 
 export function SkeletonBlock({ className = "" }: SkeletonBlockProps) {
-  const opacity = useRef(new Animated.Value(0.45)).current;
+  const [opacity] = useState(() => new Animated.Value(0.45));
 
   useEffect(() => {
     const animation = Animated.loop(
