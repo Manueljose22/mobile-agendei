@@ -1,4 +1,5 @@
 import Category from "@/src/components/categories/category";
+import { Button } from "@/src/components/button/Button";
 import Doctor from "@/src/components/doctors/doctor";
 import HospitalCard from "@/src/components/hospitals/hospitalCard";
 import { SearchComponent } from "@/src/components/search/SearchComponent";
@@ -103,9 +104,16 @@ export default function Home() {
       {specialitiesQuery.isPending ? (
           <ActivityIndicator size="large" color={Colors.blue[300]} />
       ) : specialitiesQuery.isError ? (
-        <Text className="text-red-500 mb-6">
-          Não foi possível carregar as categorias.
-        </Text>
+        <View className="mb-6">
+          <Text className="text-gray-600">
+            Não foi possível carregar as especialidades.
+          </Text>
+          <Button
+            text="Tentar novamente"
+            onPress={() => void specialitiesQuery.refetch()}
+            loading={specialitiesQuery.isRefetching}
+          />
+        </View>
       ) : (
         <FlatList
           className="max-h-36 mb-6"
@@ -136,9 +144,16 @@ export default function Home() {
           <ActivityIndicator size="large" color={Colors.blue[300]} />
 
       ) : hospitalsQuery.isError ? (
-        <Text className="text-red-500 mb-6">
-          Não foi possível carregar os hospitais.
-        </Text>
+        <View className="mb-6">
+          <Text className="text-gray-600">
+            Não foi possível carregar os hospitais.
+          </Text>
+          <Button
+            text="Tentar novamente"
+            onPress={() => void hospitalsQuery.refetch()}
+            loading={hospitalsQuery.isRefetching}
+          />
+        </View>
       ) : (
         <FlatList
           className="mb-6"
@@ -170,9 +185,16 @@ export default function Home() {
             <ActivityIndicator size="large" color={Colors.blue[300]} />
 
         ) : doctorsQuery.isError ? (
-          <Text className="text-red-500">
-            Não foi possível carregar os médicos.
-          </Text>
+          <View>
+            <Text className="text-gray-600">
+              Não foi possível carregar os médicos.
+            </Text>
+            <Button
+              text="Tentar novamente"
+              onPress={() => void doctorsQuery.refetch()}
+              loading={doctorsQuery.isRefetching}
+            />
+          </View>
         ) : (
           <FlatList
             horizontal
