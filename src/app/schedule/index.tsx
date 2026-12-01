@@ -2,6 +2,7 @@ import { Button } from '@/src/components/button/Button';
 import { PT } from '@/src/constants/calendar';
 import { useDoctorAvailabilityQuery } from '@/src/hooks/queries/useDoctorAvailabilityQuery';
 import { useDoctorServicesQuery } from "@/src/hooks/queries/useDoctorsQuery";
+import { useAppointmentsQuery } from "@/src/hooks/queries/useAppointmentsQuery";
 import { AppointmentServices } from '@/src/services/appointments/AppoitmentsService';
 import { Picker } from '@react-native-picker/picker';
 import { router, useLocalSearchParams } from "expo-router";
@@ -57,6 +58,11 @@ const hourLabel = (minutes: number) => {
     return `${String(Math.floor(normalized / 60)).padStart(2, '0')}:${String(normalized % 60).padStart(2, '0')}`;
 };
 
+function localMinutesFromLabel(value: string): number {
+    const [hour, minute] = value.split(":").map(Number);
+    return hour * 60 + minute;
+}
+
 function addCalendarDays(dateString: string, days: number): string {
     const date = new Date(`${dateString}T00:00:00.000Z`);
     date.setUTCDate(date.getUTCDate() + days);
@@ -70,6 +76,9 @@ export default function Schedule() {
     const rangeEnd = useMemo(() => addCalendarDays(today, 90), [today]);
     const { data, isLoading, isError, refetch } = useDoctorAvailabilityQuery(doctorId, today, rangeEnd);
     const { data: doctorServices, isLoading: isServicesLoading, isError: isServicesError, refetch: refetchServices } = useDoctorServicesQuery(doctorId);
+    const appointmentsQuery = useAppointmentsQuery();
+    const currentAppointment = idAppointment ? appointmentsQuery.data?.find(item => item.id === idAppointment) : undefined;
+    const isCurrentAppointmentLoading = Boolean(idAppointment) && appointmentsQuery.isLoading;
     const selectedService = doctorServices?.find(service => service.idService === idService);
     const serviceDuration = selectedService?.durationMinutes;
     const hasValidServiceDuration = Number.isInteger(serviceDuration) && (serviceDuration ?? 0) > 0;
@@ -93,6 +102,9 @@ export default function Schedule() {
     const selectedHours = useMemo(() => {
         if (!seletedDate || !hasValidServiceDuration || !serviceDuration) return [];
         const slots = new Set<string>();
+        const bookedPeriods = data?.bookedPeriods ?? [];
+        const currentBookingDate = currentAppointment ? dateKey(currentAppointment.booking_date) : null;
+        const currentBookingStart = currentAppointment ? localMinutesFromLabel(currentAppointment.booking_hour) : null;
         periods.forEach(period => {
             if (dateKey(period.date) !== seletedDate || period.isBlocked) return;
             const start = localMinutes(period.hourStart);
@@ -109,11 +121,17 @@ export default function Schedule() {
                     minute < exception.endMinute &&
                     minute + serviceDuration > exception.startMinute
                 );
-                if (!blocked) slots.add(hourLabel(minute));
+                const overlapsBooking = bookedPeriods.some(booking => {
+                    if (booking.date !== seletedDate) return false;
+                    const isOwnCurrentBooking = Boolean(idAppointment) &&
+                        currentBookingDate === booking.date && currentBookingStart === booking.startMinute;
+                    return !isOwnCurrentBooking && minute < booking.endMinute && minute + serviceDuration > booking.startMinute;
+                });
+                if (!blocked && !overlapsBooking) slots.add(hourLabel(minute));
             }
         });
         return Array.from(slots).sort();
-    }, [seletedDate, periods, data?.exceptions, hasValidServiceDuration, serviceDuration]);
+    }, [seletedDate, periods, data?.exceptions, data?.bookedPeriods, hasValidServiceDuration, serviceDuration, currentAppointment, idAppointment]);
 
     const handleSchedule = async () => {
         if (loarding) return;
@@ -144,14 +162,16 @@ export default function Schedule() {
     return <SafeAreaView className="flex-1 bg-white p-6">
         <StatusBar barStyle="dark-content" />
 
+        {isCurrentAppointmentLoading ? <Text className="text-gray-600 py-4">A carregar a consulta actual...</Text> : null}
+        {idAppointment && appointmentsQuery.isError ? <View className="py-3"><Text className="text-red-600 mb-2">Não foi possível carregar a consulta que pretendes reagendar.</Text><Button loading={appointmentsQuery.isRefetching} text="Tentar novamente" onPress={() => void appointmentsQuery.refetch()} /></View> : null}
         {isServicesLoading ? <Text className="text-gray-600 py-4">A carregar informações do serviço...</Text> : null}
         {isServicesError ? <View className="py-3"><Text className="text-red-600 mb-2">Não foi possível carregar a duração do serviço.</Text><Button loading={false} text="Tentar novamente" onPress={() => void refetchServices()} /></View> : null}
         {!isServicesLoading && !isServicesError && !hasValidServiceDuration ? <Text className="text-gray-600 py-4">Não foi possível identificar a duração deste serviço. Volta à lista de serviços e selecciona-o novamente.</Text> : null}
         {isLoading ? <Text className="text-gray-600 py-4">A carregar disponibilidade...</Text> : null}
         {isError ? <View className="py-3"><Text className="text-red-600 mb-2">Não foi possível carregar os horários.</Text><Button loading={false} text="Tentar novamente" onPress={() => refetch()} /></View> : null}
-        {!isServicesLoading && !isServicesError && hasValidServiceDuration && !isLoading && !isError && availableDates.size === 0 ? <View className="py-4"><Text className="text-gray-600 mb-3">{idAppointment ? "Não existem horários disponíveis nos próximos 90 dias. O teu agendamento actual mantém-se como está. Podes voltar e cancelá-lo se a data já não for conveniente." : "Sem disponibilidade nos próximos 90 dias."}</Text>{idAppointment ? <Button loading={false} text="Voltar aos meus agendamentos" onPress={() => router.replace("/(dashboard)/bookings")} /> : null}</View> : null}
+        {!isCurrentAppointmentLoading && !(idAppointment && appointmentsQuery.isError) && !isServicesLoading && !isServicesError && hasValidServiceDuration && !isLoading && !isError && availableDates.size === 0 ? <View className="py-4"><Text className="text-gray-600 mb-3">{idAppointment ? "Não existem horários disponíveis nos próximos 90 dias. O teu agendamento actual mantém-se como está. Podes voltar e cancelá-lo se a data já não for conveniente." : "Sem disponibilidade nos próximos 90 dias."}</Text>{idAppointment ? <Button loading={false} text="Voltar aos meus agendamentos" onPress={() => router.replace("/(dashboard)/bookings")} /> : null}</View> : null}
 
-        {!isServicesLoading && !isServicesError && hasValidServiceDuration && !isLoading && !isError && availableDates.size > 0 ? (
+        {!isCurrentAppointmentLoading && !(idAppointment && appointmentsQuery.isError) && !isServicesLoading && !isServicesError && hasValidServiceDuration && !isLoading && !isError && availableDates.size > 0 ? (
             <>
             <Calendar
                 minDate={today}
