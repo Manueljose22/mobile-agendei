@@ -137,9 +137,13 @@ export default function EditProfile() {
         await PatientsServices.updateProfile(user.id, profileData);
       }
 
-      const updatedProfile = await PatientsServices.Profile();
-      queryClient.setQueryData(queryKeys.patient.profile(user.id), updatedProfile);
-      setUser({ ...user, name: updatedProfile.name });
+      setUser({ ...user, name: values.name.trim() });
+      try {
+        const updatedProfile = await PatientsServices.Profile();
+        queryClient.setQueryData(queryKeys.patient.profile(user.id), updatedProfile);
+      } catch {
+        void queryClient.invalidateQueries({ queryKey: queryKeys.patient.profile(user.id) });
+      }
       Alert.alert("Perfil actualizado", "Os seus dados foram guardados com sucesso.", [
         {
           text: "OK",
