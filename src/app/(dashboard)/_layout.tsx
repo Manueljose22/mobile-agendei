@@ -67,6 +67,8 @@ export default function DashboardLayout() {
         }}
       />
 
+      <Tabs.Screen name="search" options={{ href: null }} />
+
       <Tabs.Screen
         name="about"
         options={{
