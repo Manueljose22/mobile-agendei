@@ -75,6 +75,9 @@ export const Booking = ({
                         onPress={btnCancel}
                         disabled={actionsDisabled}
                         activeOpacity={0.8}
+                        accessibilityRole="button"
+                        accessibilityLabel={isCancelling ? "Cancelar consulta, a cancelar" : "Cancelar consulta"}
+                        accessibilityState={{ disabled: actionsDisabled, busy: isCancelling }}
                         className={`rounded-lg p-3 flex-1 ${actionsDisabled ? "bg-red-300" : "bg-red-500"}`}
                     >
                         <Text className="text-white text-center font-semibold">
@@ -85,6 +88,9 @@ export const Booking = ({
                         onPress={btnUpdate}
                         disabled={actionsDisabled}
                         activeOpacity={0.8}
+                        accessibilityRole="button"
+                        accessibilityLabel="Reagendar consulta"
+                        accessibilityState={{ disabled: actionsDisabled }}
                         className={`rounded-lg p-3 flex-1 ${actionsDisabled ? "bg-blue-300" : "bg-blue-500"}`}
                     >
                         <Text className="text-white text-center font-semibold">Reagendar</Text>
