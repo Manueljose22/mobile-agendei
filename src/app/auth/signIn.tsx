@@ -63,6 +63,10 @@ export default function SignIn() {
             blur={() => setIsFocus(null)}
             name="email"
             KeyboardType="email-address"
+            autoCapitalize="none"
+            autoCorrect={false}
+            textContentType="emailAddress"
+            returnKeyType="next"
             control={control}
           />
         </View>
@@ -80,6 +84,10 @@ export default function SignIn() {
             secureTextEntry={!isShowPass}
             control={control}
             KeyboardType="default"
+            autoCapitalize="none"
+            autoCorrect={false}
+            textContentType="password"
+            returnKeyType="done"
           />
           <Pressable onPress={() => setIsShowPass(!isShowPass)}>
             {isShowPass
