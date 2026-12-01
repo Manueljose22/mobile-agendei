@@ -1,6 +1,7 @@
 import { useDoctorsQuery } from "@/src/hooks/queries/useDoctorsQuery";
 import { Link } from "expo-router";
-import { ActivityIndicator, FlatList, Image, Pressable, Text, View } from "react-native";
+import { FlatList, Image, Pressable, Text, View } from "react-native";
+import { DoctorSkeletonRow } from "@/src/components/skeleton/Skeleton";
 
 type DoctorsProps = {
   columns?: number;
@@ -12,11 +13,7 @@ export default function Doctors({ columns, horizontal }: DoctorsProps) {
   const doctors = doctorsQuery.data ?? [];
 
   if (doctorsQuery.isPending) {
-    return (
-      <View className="flex-1 items-center justify-center py-8">
-        <ActivityIndicator size="large" />
-      </View>
-    );
+    return <DoctorSkeletonRow />;
   }
 
   if (doctorsQuery.isError && doctors.length === 0) {
