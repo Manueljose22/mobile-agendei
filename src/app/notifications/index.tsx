@@ -4,9 +4,28 @@ import { INotification } from "@/src/services/notifications/types";
 import { useNotificationsQuery } from "@/src/hooks/queries/useNotificationsQuery";
 import { queryKeys } from "@/src/services/queries/queryKeys";
 import { useQueryClient } from "@tanstack/react-query";
-import { ActivityIndicator, Alert, FlatList, Pressable, RefreshControl, Text, View } from "react-native";
+import { Alert, FlatList, Pressable, RefreshControl, Text, View } from "react-native";
+import { SkeletonBlock } from "@/src/components/skeleton/Skeleton";
 
 const dateLabel = (value: string) => new Date(value).toLocaleString("pt-PT", { dateStyle: "short", timeStyle: "short" });
+
+function NotificationsSkeleton() {
+  return (
+    <View className="flex-1 bg-slate-50 p-4">
+      {[0, 1, 2, 3].map(item => (
+        <View key={item} className="bg-white rounded-xl border border-slate-100 p-4 mb-3">
+          <View className="flex-row justify-between items-center">
+            <SkeletonBlock className="w-3/4 h-4" />
+            <SkeletonBlock className="w-2 h-2 rounded-full" />
+          </View>
+          <SkeletonBlock className="w-full h-3 mt-4" />
+          <SkeletonBlock className="w-4/5 h-3 mt-2" />
+          <SkeletonBlock className="w-28 h-3 mt-4" />
+        </View>
+      ))}
+    </View>
+  );
+}
 
 export default function NotificationsScreen() {
   const query = useNotificationsQuery();
@@ -22,10 +41,7 @@ export default function NotificationsScreen() {
     } catch { Alert.alert("Notificações", "Não foi possível atualizar a notificação. Verifica a tua ligação e tenta novamente."); }
   };
 
-  if (query.isPending) return <View className="flex-1 items-center justify-center bg-white">
-    <ActivityIndicator color="#0D6EFD" size="large" />
-    <Text className="mt-3 text-gray-500">A carregar notificações...</Text>
-  </View>;
+  if (query.isPending) return <NotificationsSkeleton />;
 
   if (query.isError) return <View className="flex-1 items-center justify-center px-6">
     <Text className="text-gray-500 text-center">Não foi possível carregar notificações.</Text>
