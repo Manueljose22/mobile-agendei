@@ -2,6 +2,7 @@ import DoctorAvatar from "@/src/components/avatar/doctorAvatar";
 import { Button } from "@/src/components/button/Button";
 import { ButtonDefault } from "@/src/components/button/ButtonDefault";
 import { workingHours } from "@/src/constants/data";
+import { Colors } from "@/src/styles/colors";
 import { useDoctorQuery } from "@/src/hooks/queries/useDoctorsQuery";
 import { DoctorDetailSkeleton } from "@/src/components/skeleton/Skeleton";
 import { useLocalSearchParams } from "expo-router";
