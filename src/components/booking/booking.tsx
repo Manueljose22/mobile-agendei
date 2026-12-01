@@ -1,5 +1,6 @@
 import { Colors } from "@/src/styles/colors";
 import { CalendarIcon, ClockIcon, MapPinIcon } from "phosphor-react-native";
+import { useEffect, useState } from "react";
 import { Image, Text, TouchableOpacity, View } from "react-native";
 
 type bookingProps = {
@@ -31,13 +32,19 @@ export const Booking = ({
     isCancelling = false,
     actionsDisabled = false
 }: bookingProps) => {
+    const [currentTime, setCurrentTime] = useState<number | null>(null);
+
+    useEffect(() => {
+        setCurrentTime(Date.now());
+    }, []);
+
     const normalizedStatus = status?.trim().toLocaleLowerCase("pt-PT");
     const isCancelled = normalizedStatus === "cancelado" || normalizedStatus === "cancelada";
     const dateKey = typeof day === "string" ? day.slice(0, 10) : day.toISOString().slice(0, 10);
     const [year, month, date] = dateKey.split("-").map(Number);
     const [hours, minutes] = hour.split(":").map(Number);
     const appointmentDateTime = new Date(year, month - 1, date, hours, minutes);
-    const isUpcoming = !Number.isNaN(appointmentDateTime.getTime()) && appointmentDateTime.getTime() > Date.now();
+    const isUpcoming = currentTime !== null && !Number.isNaN(appointmentDateTime.getTime()) && appointmentDateTime.getTime() > currentTime;
     const canManage = !isCancelled && isUpcoming &&
         (normalizedStatus === "pendente" || normalizedStatus === "confirmado");
 
