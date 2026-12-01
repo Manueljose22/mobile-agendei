@@ -144,45 +144,51 @@ export default function Schedule() {
         {isError ? <View className="py-3"><Text className="text-red-600 mb-2">Não foi possível carregar os horários.</Text><Button loading={false} text="Tentar novamente" onPress={() => refetch()} /></View> : null}
         {!isLoading && !isError && availableDates.size === 0 ? <View className="py-4"><Text className="text-gray-600 mb-3">{idAppointment ? "Não existem horários disponíveis nos próximos 90 dias. O teu agendamento actual mantém-se como está. Podes voltar e cancelá-lo se a data já não for conveniente." : "Sem disponibilidade nos próximos 90 dias."}</Text>{idAppointment ? <Button loading={false} text="Voltar aos meus agendamentos" onPress={() => router.replace("/(dashboard)/bookings")} /> : null}</View> : null}
 
-        <Calendar
-            minDate={today}
-            maxDate={rangeEnd}
-            onDayPress={day => {
-                if (availableDates.has(day.dateString)) {
-                    setSeletedDate(day.dateString);
-                    setSeletedHour('');
-                }
-            }}
-            markedDates={markedDates}
-            dayComponent={({ date, state }) => {
-                const dateString = date?.dateString ?? '';
-                const available = availableDates.has(dateString);
-                const selected = dateString === seletedDate;
-                return <Pressable
-                    disabled={!available || state === 'disabled'}
-                    onPress={() => { setSeletedDate(dateString); setSeletedHour(''); }}
-                    className="items-center justify-center w-9 h-9 rounded-full"
-                    style={{ backgroundColor: selected ? '#3b82f6' : 'transparent' }}
-                >
-                    <Text style={{ color: selected ? 'white' : available ? '#15803d' : state === 'disabled' ? '#d1d5db' : '#9ca3af', fontWeight: available ? '600' : '400' }}>{date?.day}</Text>
-                </Pressable>;
-            }}
-        />
-
-        <View className="w-full h-[1px] bg-gray-300 my-3" />
-        <Text className="text-lg font-medium text-gray-800 mt-2">Selecione o horário</Text>
-        {!seletedDate ? <Text className="text-gray-500 py-2">Escolha um dia assinalado no calendário.</Text> : selectedHours.length === 0 ? <Text className="text-gray-500 py-2">Sem horários disponíveis para este dia.</Text> : null}
-        <Picker selectedValue={seletedHour} onValueChange={value => setSeletedHour(value)}>
-            <Picker.Item label="Selecione um horário" value="" />
-            {selectedHours.map(hour => <Picker.Item key={hour} label={hour} value={hour} />)}
-        </Picker>
-
-        <Button
-            loading={loarding}
-            disabled={!seletedDate || !seletedHour}
-            text={idAppointment ? "Actualizar data e horário" : "Finalizar marcação"}
-            onPress={handleSchedule}
-        />
+        {!isLoading && !isError && availableDates.size > 0 ? (
+            <>
+            <Calendar
+                minDate={today}
+                maxDate={rangeEnd}
+                onDayPress={day => {
+                    if (availableDates.has(day.dateString)) {
+                        setSeletedDate(day.dateString);
+                        setSeletedHour('');
+                    }
+                }}
+                markedDates={markedDates}
+                dayComponent={({ date, state }) => {
+                    const dateString = date?.dateString ?? '';
+                    const available = availableDates.has(dateString);
+                    const selected = dateString === seletedDate;
+                    return <Pressable
+                        disabled={!available || state === 'disabled'}
+                        onPress={() => { setSeletedDate(dateString); setSeletedHour(''); }}
+                        className="items-center justify-center w-9 h-9 rounded-full"
+                        style={{ backgroundColor: selected ? '#3b82f6' : 'transparent' }}
+                    >
+                        <Text style={{ color: selected ? 'white' : available ? '#15803d' : state === 'disabled' ? '#d1d5db' : '#9ca3af', fontWeight: available ? '600' : '400' }}>{date?.day}</Text>
+                    </Pressable>;
+                }}
+            />
+    
+            <View className="w-full h-[1px] bg-gray-300 my-3" />
+            <Text className="text-lg font-medium text-gray-800 mt-2">Selecione o horário</Text>
+            {!seletedDate ? <Text className="text-gray-500 py-2">Escolha um dia assinalado no calendário.</Text> : selectedHours.length === 0 ? <Text className="text-gray-500 py-2">Sem horários disponíveis para este dia.</Text> : null}
+            <Picker selectedValue={seletedHour} onValueChange={value => setSeletedHour(value)}>
+                <Picker.Item label="Selecione um horário" value="" />
+                {selectedHours.map(hour => <Picker.Item key={hour} label={hour} value={hour} />)}
+            </Picker>
+    
+            <Button
+                loading={loarding}
+                disabled={!seletedDate || !seletedHour}
+                text={idAppointment ? "Actualizar data e horário" : "Finalizar marcação"}
+                onPress={handleSchedule}
+            />
+    
+    
+            </>
+        ) : null}
 
         <Modal visible={visible} onRequestClose={() => setVisible(false)} animationType='slide' transparent>
             <View className="flex-1 justify-center items-center bg-black/50 p-6">
