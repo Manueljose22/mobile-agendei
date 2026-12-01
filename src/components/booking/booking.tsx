@@ -78,7 +78,7 @@ export const Booking = ({
                         accessibilityRole="button"
                         accessibilityLabel={isCancelling ? "Cancelar consulta, a cancelar" : "Cancelar consulta"}
                         accessibilityState={{ disabled: actionsDisabled, busy: isCancelling }}
-                        className={`rounded-lg p-2.5 flex-1 ${actionsDisabled ? "bg-red-300" : "bg-red-500"}`}
+                        className={`min-h-11 rounded-lg p-3 flex-1 ${actionsDisabled ? "bg-red-300" : "bg-red-500"}`}
                     >
                         <Text className="text-white text-center font-semibold">
                             {isCancelling ? "A cancelar..." : "Cancelar"}
@@ -91,7 +91,7 @@ export const Booking = ({
                         accessibilityRole="button"
                         accessibilityLabel="Reagendar consulta"
                         accessibilityState={{ disabled: actionsDisabled }}
-                        className={`rounded-lg p-2.5 flex-1 ${actionsDisabled ? "bg-blue-300" : "bg-blue-500"}`}
+                        className={`min-h-11 rounded-lg p-3 flex-1 ${actionsDisabled ? "bg-blue-300" : "bg-blue-500"}`}
                     >
                         <Text className="text-white text-center font-semibold">Reagendar</Text>
                     </TouchableOpacity>
