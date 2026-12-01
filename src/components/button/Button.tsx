@@ -17,6 +17,7 @@ export const Button = ({ onPress, text, loading, disabled = false }: ButtonProps
             disabled={isDisabled}
             activeOpacity={0.8}
             accessibilityRole="button"
+            accessibilityLabel={loading ? `${text}, a carregar` : text}
             accessibilityState={{ disabled: isDisabled, busy: loading }}
         >
             {loading
