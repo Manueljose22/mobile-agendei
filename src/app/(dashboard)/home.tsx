@@ -12,7 +12,7 @@ import { useAuthStore } from "@/src/store/useAuthStore";
 import { DoctorSkeletonRow, HospitalSkeletonRow, SpecialtySkeletonRow } from "@/src/components/skeleton/Skeleton";
 import { Link, router } from "expo-router";
 import { BellSimpleIcon } from "phosphor-react-native";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import {
     FlatList,
     Image,
@@ -24,7 +24,6 @@ import {
 } from "react-native";
 
 export default function Home() {
-  const [search, setSearch] = useState<string | undefined>();
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
   const doctorsQuery = useDoctorsQuery();
   const specialitiesQuery = useSpecialitiesQuery();
@@ -36,22 +35,6 @@ export default function Home() {
   const doctors = doctorsQuery.data ?? [];
   const specialities = specialitiesQuery.data ?? [];
   const hospitals = hospitalsQuery.data ?? [];
-
-  const filteredDoctors = useMemo(() => {
-    const searchTerm = search?.trim().toLowerCase();
-
-    return doctors.filter((doctor) => {
-      const matchesSearch =
-        !searchTerm ||
-        doctor.name.toLowerCase().includes(searchTerm) ||
-        doctor.Specialty?.name?.toLowerCase().includes(searchTerm);
-
-      const matchesSpeciality =
-        !selectedOption || doctor.Specialty?.name === selectedOption;
-
-      return matchesSearch && matchesSpeciality;
-    });
-  }, [doctors, search, selectedOption]);
 
   return (
     <ScrollView
@@ -71,7 +54,7 @@ export default function Home() {
         Olá, {user?.name.split(" ")[0]} 🖐️
       </Text>
 
-      <SearchComponent setSearch={setSearch} />
+      <SearchComponent />
 
       <View className="mt-11 mb-5 flex flex-row justify-between items-center">
         <Text className="text-3xl font-medium">Especialidades</Text>
@@ -123,7 +106,6 @@ export default function Home() {
 
       {hospitalsQuery.isPending ? (
           <HospitalSkeletonRow />
-
       ) : hospitalsQuery.isError ? (
         <View className="mb-6">
           <Text className="text-gray-600">
@@ -164,7 +146,6 @@ export default function Home() {
       <View className="pb-10">
         {doctorsQuery.isPending ? (
             <DoctorSkeletonRow />
-
         ) : doctorsQuery.isError ? (
           <View>
             <Text className="text-gray-600">
@@ -181,7 +162,7 @@ export default function Home() {
             horizontal
             contentContainerStyle={{ gap: 16 }}
             showsHorizontalScrollIndicator={false}
-            data={filteredDoctors}
+            data={doctors}
             keyExtractor={(item) => item.id}
             renderItem={({ item }) => (
               <Doctor
