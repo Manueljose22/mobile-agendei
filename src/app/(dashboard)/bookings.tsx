@@ -1,4 +1,5 @@
 import { Booking } from "@/src/components/booking/booking";
+import { Button } from "@/src/components/button/Button";
 import { useAppointmentsQuery } from "@/src/hooks/queries/useAppointmentsQuery";
 import { AppointmentServices } from "@/src/services/appointments/AppoitmentsService";
 import { IAppointmentSave } from "@/src/services/appointments/types";
@@ -88,7 +89,7 @@ export default function Bookings() {
       ) : appointmentsQuery.isError ? (
         <View className="flex-1 items-center justify-center px-6">
           <Text className="text-gray-600 text-center">Não foi possível carregar os agendamentos.</Text>
-          <Text onPress={() => appointmentsQuery.refetch()} className="mt-3 text-blue-600">Tentar novamente</Text>
+          <Button text="Tentar novamente" onPress={() => void appointmentsQuery.refetch()} loading={appointmentsQuery.isRefetching} />
         </View>
       ) : (
         <ScrollView
