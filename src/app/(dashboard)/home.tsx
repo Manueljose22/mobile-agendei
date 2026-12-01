@@ -10,11 +10,11 @@ import { useSpecialitiesQuery } from "@/src/hooks/queries/useSpecialitiesQuery";
 import { useNotificationsQuery } from "@/src/hooks/queries/useNotificationsQuery";
 import { useAuthStore } from "@/src/store/useAuthStore";
 import { Colors } from "@/src/styles/colors";
+import { DoctorSkeletonRow, HospitalSkeletonRow, SpecialtySkeletonRow } from "@/src/components/skeleton/Skeleton";
 import { Link, router } from "expo-router";
 import { BellSimpleIcon } from "phosphor-react-native";
 import { useState } from "react";
 import {
-    ActivityIndicator,
     FlatList,
     Image,
     Pressable,
@@ -102,7 +102,7 @@ export default function Home() {
       </View>
 
       {specialitiesQuery.isPending ? (
-          <ActivityIndicator size="large" color={Colors.blue[300]} />
+          <SpecialtySkeletonRow />
       ) : specialitiesQuery.isError ? (
         <View className="mb-6">
           <Text className="text-gray-600">
@@ -141,7 +141,7 @@ export default function Home() {
       </View>
 
       {hospitalsQuery.isPending ? (
-          <ActivityIndicator size="large" color={Colors.blue[300]} />
+          <HospitalSkeletonRow />
 
       ) : hospitalsQuery.isError ? (
         <View className="mb-6">
@@ -182,7 +182,7 @@ export default function Home() {
 
       <View className="pb-10">
         {doctorsQuery.isPending ? (
-            <ActivityIndicator size="large" color={Colors.blue[300]} />
+            <DoctorSkeletonRow />
 
         ) : doctorsQuery.isError ? (
           <View>
