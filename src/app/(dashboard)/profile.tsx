@@ -21,6 +21,7 @@ import {
     Platform,
     Pressable,
     StatusBar,
+    ScrollView,
     Text,
     TextInput,
     View,
@@ -242,7 +243,11 @@ export default function Profile() {
                     behavior={Platform.OS === "ios" ? "padding" : undefined}
                     className="flex-1 justify-end bg-black/40"
                 >
-                    <View className="rounded-t-3xl bg-white px-6 pb-10 pt-7">
+                    <ScrollView
+                        keyboardShouldPersistTaps="handled"
+                        contentContainerStyle={{ flexGrow: 1, justifyContent: "flex-end" }}
+                    >
+                    <View className="max-h-[90%] rounded-t-3xl bg-white px-6 pb-10 pt-7">
                         <Text className="mb-2 text-xl font-semibold">
                             Alterar palavra-passe
                         </Text>
@@ -310,6 +315,7 @@ export default function Profile() {
                             <Text className="font-medium text-gray-600">Cancelar</Text>
                         </Pressable>
                     </View>
+                    </ScrollView>
                 </KeyboardAvoidingView>
             </Modal>
         </SafeAreaView>
