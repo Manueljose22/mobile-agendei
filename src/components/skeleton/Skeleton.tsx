@@ -80,3 +80,26 @@ export function DoctorSkeletonRow() {
     </View>
   );
 }
+
+export function BookingSkeletonList() {
+  return (
+    <View className="px-5 pt-5">
+      <View className="flex-row justify-center items-center mb-5 gap-5">
+        {[0, 1, 2].map((item) => (
+          <SkeletonBlock key={item} className="w-20 h-8 rounded-lg" />
+        ))}
+      </View>
+      {[0, 1, 2].map((item) => (
+        <View key={item} className="flex-row bg-slate-100 rounded-2xl p-4 mb-4">
+          <SkeletonBlock className="w-20 h-24 rounded-xl" />
+          <View className="flex-1 ml-3 justify-center">
+            <SkeletonBlock className="w-4/5 h-4 mb-3" />
+            <SkeletonBlock className="w-3/5 h-3 mb-2" />
+            <SkeletonBlock className="w-full h-3 mb-2" />
+            <SkeletonBlock className="w-2/5 h-3" />
+          </View>
+        </View>
+      ))}
+    </View>
+  );
+}
