@@ -92,7 +92,7 @@ export default function Home() {
       <SearchComponent setSearch={setSearch} />
 
       <View className="mt-11 mb-5 flex flex-row justify-between items-center">
-        <Text className="text-3xl font-medium">Categorias</Text>
+        <Text className="text-3xl font-medium">Especialidades</Text>
         <Link href="/home/listCategories">
           <Text className="text-base text-gray-500 font-medium">
             Ver todas
