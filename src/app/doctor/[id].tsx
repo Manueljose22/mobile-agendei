@@ -3,11 +3,11 @@ import { Button } from "@/src/components/button/Button";
 import { ButtonDefault } from "@/src/components/button/ButtonDefault";
 import { workingHours } from "@/src/constants/data";
 import { useDoctorQuery } from "@/src/hooks/queries/useDoctorsQuery";
-import { Colors } from "@/src/styles/colors";
+import { DoctorDetailSkeleton } from "@/src/components/skeleton/Skeleton";
 import { useLocalSearchParams } from "expo-router";
 import { BagIcon, StarIcon, UsersIcon } from "phosphor-react-native";
 import { useState } from "react";
-import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-native";
+import { Pressable, ScrollView, Text, View } from "react-native";
 
 export default function DoctorServices() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -15,12 +15,7 @@ export default function DoctorServices() {
   const { data: doctor, isLoading, isError, isRefetching, refetch } = useDoctorQuery(id);
 
   if (isLoading) {
-    return (
-      <View className="flex-1 items-center justify-center bg-white">
-        <ActivityIndicator size="large" color={Colors.blue[300]} />
-        <Text className="text-gray-500 mt-3">A carregar dados do médico...</Text>
-      </View>
-    );
+    return <ScrollView className="flex-1 bg-white"><DoctorDetailSkeleton /></ScrollView>;
   }
 
   if (isError || !doctor) {
