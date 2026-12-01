@@ -1,36 +1,21 @@
 import { Colors } from "@/src/styles/colors";
 import { MagnifyingGlassIcon, SlidersHorizontalIcon } from "phosphor-react-native";
-import { Dispatch, SetStateAction, useState } from "react";
-import { TextInput, View } from "react-native";
+import { router } from "expo-router";
+import { Pressable, Text } from "react-native";
 
-
-
-interface searchProps {
-    setSearch: Dispatch<SetStateAction<string | undefined>>
-    search?: string;
-}
-
-
-
-export const SearchComponent = ({ setSearch, search, }: searchProps) => {
-    const [isFocused, setIsFacused] = useState<boolean>(false);
-
-
-    return (
-        <View className={`flex flex-row items-center justify-between bg-gray-300 py-1 px-2 rounded-lg ${isFocused ? 'border-2 border-blue-400' : 'default'}`}>
-            <MagnifyingGlassIcon size={28} weight='regular' color={Colors.gray[300]} />
-            <TextInput
-                className="w-3/4"
-                placeholder='O que você está procurando?'
-                onChangeText={(text) => setSearch(text)}
-                value={search}
-                onFocus={() => (setIsFacused(true))}
-                onBlur={() => (setIsFacused(false))}
-
-            />
-            <SlidersHorizontalIcon size={28} weight='duotone' color={Colors.blue[300]} />
-        </View>
-    )
-}
-
-
+export const SearchComponent = () => {
+  return (
+    <Pressable
+      onPress={() => router.push("/search")}
+      accessibilityRole="button"
+      accessibilityLabel="Pesquisar médicos, hospitais e especialidades"
+      className="flex-row items-center justify-between bg-gray-200 py-3 px-3 rounded-xl"
+    >
+      <MagnifyingGlassIcon size={24} weight="regular" color={Colors.gray[500]} />
+      <Text className="flex-1 mx-3 text-gray-500">
+        Médicos, hospitais ou especialidades
+      </Text>
+      <SlidersHorizontalIcon size={22} weight="duotone" color={Colors.blue[300]} />
+    </Pressable>
+  );
+};
