@@ -12,4 +12,5 @@ export const queryKeys = {
   },
   appointments: { all: ["appointments"] as const },
   notifications: { all: ["notifications"] as const },
+  patient: { profile: (id: string) => ["patient", id, "profile"] as const },
 };
