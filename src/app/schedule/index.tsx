@@ -163,6 +163,10 @@ export default function Schedule() {
                     return <Pressable
                         disabled={!available || state === 'disabled'}
                         onPress={() => { setSeletedDate(dateString); setSeletedHour(''); }}
+                        accessibilityRole="button"
+                        accessibilityLabel={dateString ? `Dia ${date?.day}, ${available ? 'com horários disponíveis' : 'sem horários disponíveis'}` : "Dia indisponível"}
+                        accessibilityHint={available ? "Selecciona este dia para consultar os horários." : undefined}
+                        accessibilityState={{ disabled: !available || state === 'disabled', selected }}
                         className="items-center justify-center w-9 h-9 rounded-full"
                         style={{ backgroundColor: selected ? '#3b82f6' : 'transparent' }}
                     >
@@ -174,7 +178,7 @@ export default function Schedule() {
             <View className="w-full h-[1px] bg-gray-300 my-3" />
             <Text className="text-lg font-medium text-gray-800 mt-2">Selecione o horário</Text>
             {!seletedDate ? <Text className="text-gray-500 py-2">Escolha um dia assinalado no calendário.</Text> : selectedHours.length === 0 ? <Text className="text-gray-500 py-2">Sem horários disponíveis para este dia.</Text> : null}
-            <Picker selectedValue={seletedHour} onValueChange={value => setSeletedHour(value)}>
+            <Picker selectedValue={seletedHour} onValueChange={value => setSeletedHour(value)} accessibilityLabel="Seleccionar horário da consulta">
                 <Picker.Item label="Selecione um horário" value="" />
                 {selectedHours.map(hour => <Picker.Item key={hour} label={hour} value={hour} />)}
             </Picker>
