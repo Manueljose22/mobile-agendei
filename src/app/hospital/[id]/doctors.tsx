@@ -3,7 +3,7 @@ import { useDoctorsQuery } from "@/src/hooks/queries/useDoctorsQuery";
 import { useHospitalQuery } from "@/src/hooks/queries/useHospitalsQuery";
 import { Colors } from "@/src/styles/colors";
 import { useLocalSearchParams } from "expo-router";
-import { ActivityIndicator, FlatList, RefreshControl, Text, View } from "react-native";
+import { ActivityIndicator, FlatList, Pressable, RefreshControl, Text, View } from "react-native";
 
 export default function HospitalDoctorsScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -28,15 +28,17 @@ export default function HospitalDoctorsScreen() {
         <Text className="text-center text-gray-600">
           Não foi possível carregar os médicos deste hospital.
         </Text>
-        <Text
-          className="mt-3 text-blue-600"
+        <Pressable
+          className="mt-3 px-4 py-3"
+          accessibilityRole="button"
+          accessibilityLabel="Tentar carregar os médicos deste hospital novamente"
           onPress={() => {
             void hospitalQuery.refetch();
             void doctorsQuery.refetch();
           }}
         >
-          Tentar novamente
-        </Text>
+          <Text className="text-blue-600 font-medium">Tentar novamente</Text>
+        </Pressable>
       </View>
     );
   }
