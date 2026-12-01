@@ -11,7 +11,7 @@ import { Picker } from "@react-native-picker/picker";
 import * as ImagePicker from "expo-image-picker";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StatusBar, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { z } from "zod";
@@ -42,7 +42,7 @@ export default function EditProfile() {
   const [isFocus, setIsFocus] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
 
-  const { register, control, reset, handleSubmit, setValue, watch } = useForm<FormData>({
+  const { register, control, reset, handleSubmit, setValue } = useForm<FormData>({
     resolver: zodResolver(schema),
     defaultValues: {
       name: "",
@@ -52,6 +52,7 @@ export default function EditProfile() {
       gender: "",
     },
   });
+  const selectedGender = useWatch({ control, name: "gender" });
 
   useEffect(() => {
     if (!profile) return;
@@ -211,7 +212,7 @@ export default function EditProfile() {
               <Text className="mb-2 font-semibold">Género</Text>
               <View className="rounded-lg border-2 border-gray-300 px-2">
                 <Picker
-                  selectedValue={watch("gender")}
+                  selectedValue={selectedGender}
                   onValueChange={(value) => {
                     setValue("gender", value, { shouldDirty: true });
                   }}
