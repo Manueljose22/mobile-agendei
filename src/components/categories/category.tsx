@@ -3,6 +3,7 @@ import { Pressable, Text, View } from "react-native";
 
 type CategoriesProps = {
   setSelectedOption?: Dispatch<SetStateAction<string | null>>;
+  onPress?: () => void;
   name: string;
   icon: ReactNode;
 };
@@ -11,6 +12,7 @@ export default function Category({
   name,
   icon,
   setSelectedOption,
+  onPress,
 }: CategoriesProps) {
   const content = (
     <View
@@ -22,14 +24,16 @@ export default function Category({
     </View>
   );
 
-  if (!setSelectedOption) return content;
+  const handlePress = onPress ?? (setSelectedOption ? () => setSelectedOption(name) : undefined);
+
+  if (!handlePress) return content;
 
   return (
     <Pressable
-      onPress={() => setSelectedOption(name)}
+      onPress={handlePress}
       accessibilityRole="button"
-      accessibilityLabel={`Filtrar médicos pela especialidade ${name}`}
-      accessibilityHint="Aplica este filtro à lista de médicos."
+      accessibilityLabel={onPress ? `Ver hospitais com a especialidade ${name}` : `Filtrar médicos pela especialidade ${name}`}
+      accessibilityHint={onPress ? "Abre a lista de hospitais que disponibilizam esta especialidade." : "Aplica este filtro à lista de médicos."}
     >
       {content}
     </Pressable>
