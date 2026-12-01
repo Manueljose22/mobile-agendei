@@ -1,9 +1,9 @@
 import UserAvatar from "@/src/components/avatar/userAvatar";
 import { InfoContent } from "@/src/components/infoContent/InfoContent";
-import { PatientsServices } from "@/src/services/patient/PatientServices";
+import { usePatientProfileQuery } from "@/src/hooks/queries/usePatientProfileQuery";
 import { useAuthStore } from "@/src/store/useAuthStore";
 import { Colors } from "@/src/styles/colors";
-import { router, useFocusEffect } from "expo-router";
+import { router } from "expo-router";
 import {
     BellIcon,
     InfoIcon,
@@ -12,7 +12,7 @@ import {
     TrashIcon,
     UserIcon,
 } from "phosphor-react-native";
-import { useCallback, useState } from "react";
+import { useState } from "react";
 import {
     ActivityIndicator,
     Alert,
@@ -30,7 +30,8 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function Profile() {
     const { logout, user } = useAuthStore();
-    const [photo, setPhoto] = useState<string | null>(null);
+    const { data: profileData } = usePatientProfileQuery(user?.id ?? "");
+    const photo = profileData?.photo ?? null;
     const [isDeletingAccount, setIsDeletingAccount] = useState(false);
     const [isPasswordModalVisible, setIsPasswordModalVisible] = useState(false);
     const [password, setPassword] = useState("");
@@ -137,29 +138,6 @@ export default function Profile() {
             ]
         );
     };
-
-    useFocusEffect(
-        useCallback(() => {
-            let active = true;
-
-            const loadProfilePhoto = async () => {
-                try {
-                    const profile = await PatientsServices.Profile();
-                    if (active) {
-                        setPhoto(profile.photo || null);
-                    }
-                } catch {
-                    // Mantém a imagem padrão caso não seja possível carregar o perfil.
-                }
-            };
-
-            void loadProfilePhoto();
-
-            return () => {
-                active = false;
-            };
-        }, [])
-    );
 
     return (
         <SafeAreaView className="flex-1 bg-white p-5">
