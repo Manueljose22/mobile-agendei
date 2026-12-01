@@ -1,6 +1,7 @@
 import { Button } from '@/src/components/button/Button';
 import { PT } from '@/src/constants/calendar';
 import { useDoctorAvailabilityQuery } from '@/src/hooks/queries/useDoctorAvailabilityQuery';
+import { useDoctorServicesQuery } from "@/src/hooks/queries/useDoctorsQuery";
 import { AppointmentServices } from '@/src/services/appointments/AppoitmentsService';
 import { Picker } from '@react-native-picker/picker';
 import { router, useLocalSearchParams } from "expo-router";
@@ -68,6 +69,10 @@ export default function Schedule() {
     const today = useMemo(() => getLuandaDateKey(), []);
     const rangeEnd = useMemo(() => addCalendarDays(today, 90), [today]);
     const { data, isLoading, isError, refetch } = useDoctorAvailabilityQuery(doctorId, today, rangeEnd);
+    const { data: doctorServices, isLoading: isServicesLoading, isError: isServicesError, refetch: refetchServices } = useDoctorServicesQuery(doctorId);
+    const selectedService = doctorServices?.find(service => service.idService === idService);
+    const serviceDuration = selectedService?.durationMinutes;
+    const hasValidServiceDuration = Number.isInteger(serviceDuration) && (serviceDuration ?? 0) > 0;
     const [seletedHour, setSeletedHour] = useState('');
     const [seletedDate, setSeletedDate] = useState('');
     const [loarding, setLoarding] = useState(false);
@@ -86,34 +91,33 @@ export default function Schedule() {
     }, [availableDates, seletedDate]);
 
     const selectedHours = useMemo(() => {
-        if (!seletedDate) return [];
+        if (!seletedDate || !hasValidServiceDuration || !serviceDuration) return [];
         const slots = new Set<string>();
         periods.forEach(period => {
             if (dateKey(period.date) !== seletedDate || period.isBlocked) return;
             const start = localMinutes(period.hourStart);
             const end = localMinutes(period.hourEnd);
 
-            // A API devolve períodos de trabalho, não slots de consulta.
-            // Mantemos a grelha actual de 30 min; a duração real do serviço
-            // continua a ser validada pelo backend no momento da reserva.
-            for (let minute = start; minute + 30 <= end; minute += 30) {
+            // A API devolve períodos de trabalho. Cada horário só é válido
+            // se a duração completa do serviço couber no período disponível.
+            for (let minute = start; minute + serviceDuration <= end; minute += 30) {
                 const blocked = (data?.exceptions ?? []).some(exception =>
                     dateKey(exception.date) === seletedDate &&
                     exception.type === 'BLOCK_PERIOD' &&
                     exception.startMinute != null &&
                     exception.endMinute != null &&
                     minute < exception.endMinute &&
-                    minute + 30 > exception.startMinute
+                    minute + serviceDuration > exception.startMinute
                 );
                 if (!blocked) slots.add(hourLabel(minute));
             }
         });
         return Array.from(slots).sort();
-    }, [seletedDate, periods, data?.exceptions]);
+    }, [seletedDate, periods, data?.exceptions, hasValidServiceDuration, serviceDuration]);
 
     const handleSchedule = async () => {
         if (loarding) return;
-        if (!seletedHour || !seletedDate) {
+        if (!seletedHour || !seletedDate || !hasValidServiceDuration) {
             Alert.alert("Atenção!", "Por favor, selecione uma data e horário.");
             return;
         }
@@ -140,11 +144,14 @@ export default function Schedule() {
     return <SafeAreaView className="flex-1 bg-white p-6">
         <StatusBar barStyle="dark-content" />
 
+        {isServicesLoading ? <Text className="text-gray-600 py-4">A carregar informações do serviço...</Text> : null}
+        {isServicesError ? <View className="py-3"><Text className="text-red-600 mb-2">Não foi possível carregar a duração do serviço.</Text><Button loading={false} text="Tentar novamente" onPress={() => void refetchServices()} /></View> : null}
+        {!isServicesLoading && !isServicesError && !hasValidServiceDuration ? <Text className="text-gray-600 py-4">Não foi possível identificar a duração deste serviço. Volta à lista de serviços e selecciona-o novamente.</Text> : null}
         {isLoading ? <Text className="text-gray-600 py-4">A carregar disponibilidade...</Text> : null}
         {isError ? <View className="py-3"><Text className="text-red-600 mb-2">Não foi possível carregar os horários.</Text><Button loading={false} text="Tentar novamente" onPress={() => refetch()} /></View> : null}
-        {!isLoading && !isError && availableDates.size === 0 ? <View className="py-4"><Text className="text-gray-600 mb-3">{idAppointment ? "Não existem horários disponíveis nos próximos 90 dias. O teu agendamento actual mantém-se como está. Podes voltar e cancelá-lo se a data já não for conveniente." : "Sem disponibilidade nos próximos 90 dias."}</Text>{idAppointment ? <Button loading={false} text="Voltar aos meus agendamentos" onPress={() => router.replace("/(dashboard)/bookings")} /> : null}</View> : null}
+        {!isServicesLoading && !isServicesError && hasValidServiceDuration && !isLoading && !isError && availableDates.size === 0 ? <View className="py-4"><Text className="text-gray-600 mb-3">{idAppointment ? "Não existem horários disponíveis nos próximos 90 dias. O teu agendamento actual mantém-se como está. Podes voltar e cancelá-lo se a data já não for conveniente." : "Sem disponibilidade nos próximos 90 dias."}</Text>{idAppointment ? <Button loading={false} text="Voltar aos meus agendamentos" onPress={() => router.replace("/(dashboard)/bookings")} /> : null}</View> : null}
 
-        {!isLoading && !isError && availableDates.size > 0 ? (
+        {!isServicesLoading && !isServicesError && hasValidServiceDuration && !isLoading && !isError && availableDates.size > 0 ? (
             <>
             <Calendar
                 minDate={today}
@@ -185,7 +192,7 @@ export default function Schedule() {
     
             <Button
                 loading={loarding}
-                disabled={!seletedDate || !seletedHour}
+                disabled={!seletedDate || !seletedHour || !hasValidServiceDuration}
                 text={idAppointment ? "Actualizar data e horário" : "Finalizar marcação"}
                 onPress={handleSchedule}
             />
