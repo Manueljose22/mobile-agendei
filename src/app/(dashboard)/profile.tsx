@@ -1,5 +1,6 @@
 import UserAvatar from "@/src/components/avatar/userAvatar";
 import { InfoContent } from "@/src/components/infoContent/InfoContent";
+import { PatientsServices } from "@/src/services/patient/PatientServices";
 import { usePatientProfileQuery } from "@/src/hooks/queries/usePatientProfileQuery";
 import { useAuthStore } from "@/src/store/useAuthStore";
 import { Colors } from "@/src/styles/colors";
