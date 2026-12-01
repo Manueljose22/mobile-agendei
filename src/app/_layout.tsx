@@ -62,6 +62,13 @@ function RootLayoutContent() {
           headerTitleAlign: 'center',
           headerShadowVisible: false
         }} />
+        <Stack.Screen name="home/specialty/[id]" options={{
+          headerShown: true,
+          title: "Hospitais por Especialidade",
+          headerTintColor: "#212121",
+          headerTitleAlign: "center",
+          headerShadowVisible: false
+        }} />
         <Stack.Screen name="home/listHospitals" options={{
           headerShown: true,
           title: "Hospitais",
