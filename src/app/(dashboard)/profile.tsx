@@ -262,6 +262,9 @@ export default function Profile() {
                             secureTextEntry
                             autoCapitalize="none"
                             autoCorrect={false}
+                            textContentType="password"
+                            returnKeyType="next"
+                            accessibilityLabel="Palavra-passe actual"
                             editable={!isChangingPassword}
                             placeholder="Palavra-passe actual"
                             className="mb-4 rounded-xl border border-gray-300 px-4 py-3 text-base"
@@ -274,6 +277,9 @@ export default function Profile() {
                             secureTextEntry
                             autoCapitalize="none"
                             autoCorrect={false}
+                            textContentType="newPassword"
+                            returnKeyType="next"
+                            accessibilityLabel="Nova palavra-passe"
                             editable={!isChangingPassword}
                             placeholder="Mínimo de 8 caracteres"
                             className="mb-4 rounded-xl border border-gray-300 px-4 py-3 text-base"
@@ -286,6 +292,9 @@ export default function Profile() {
                             secureTextEntry
                             autoCapitalize="none"
                             autoCorrect={false}
+                            textContentType="newPassword"
+                            returnKeyType="done"
+                            accessibilityLabel="Confirmar nova palavra-passe"
                             editable={!isChangingPassword}
                             placeholder="Repita a nova palavra-passe"
                             className="mb-6 rounded-xl border border-gray-300 px-4 py-3 text-base"
