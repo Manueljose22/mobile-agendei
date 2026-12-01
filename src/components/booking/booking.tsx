@@ -1,7 +1,33 @@
 import { Colors } from "@/src/styles/colors";
 import { CalendarIcon, ClockIcon, MapPinIcon } from "phosphor-react-native";
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import { Image, Text, TouchableOpacity, View } from "react-native";
+
+let currentTimeSnapshot = Date.now();
+let clockInterval: ReturnType<typeof setInterval> | null = null;
+const clockListeners = new Set<() => void>();
+
+const subscribeToClock = (listener: () => void) => {
+    clockListeners.add(listener);
+    currentTimeSnapshot = Date.now();
+
+    if (clockInterval === null) {
+        clockInterval = setInterval(() => {
+            currentTimeSnapshot = Date.now();
+            clockListeners.forEach((notify) => notify());
+        }, 30_000);
+    }
+
+    return () => {
+        clockListeners.delete(listener);
+        if (clockListeners.size === 0 && clockInterval !== null) {
+            clearInterval(clockInterval);
+            clockInterval = null;
+        }
+    };
+};
+
+const getClockSnapshot = () => currentTimeSnapshot;
 
 type bookingProps = {
     day: Date | string;
@@ -32,11 +58,7 @@ export const Booking = ({
     isCancelling = false,
     actionsDisabled = false
 }: bookingProps) => {
-    const [currentTime, setCurrentTime] = useState<number | null>(null);
-
-    useEffect(() => {
-        setCurrentTime(Date.now());
-    }, []);
+    const currentTime = useSyncExternalStore(subscribeToClock, getClockSnapshot, getClockSnapshot);
 
     const normalizedStatus = status?.trim().toLocaleLowerCase("pt-PT");
     const isCancelled = normalizedStatus === "cancelado" || normalizedStatus === "cancelada";
@@ -44,7 +66,7 @@ export const Booking = ({
     const [year, month, date] = dateKey.split("-").map(Number);
     const [hours, minutes] = hour.split(":").map(Number);
     const appointmentDateTime = new Date(year, month - 1, date, hours, minutes);
-    const isUpcoming = currentTime !== null && !Number.isNaN(appointmentDateTime.getTime()) && appointmentDateTime.getTime() > currentTime;
+    const isUpcoming = !Number.isNaN(appointmentDateTime.getTime()) && appointmentDateTime.getTime() > currentTime;
     const canManage = !isCancelled && isUpcoming &&
         (normalizedStatus === "pendente" || normalizedStatus === "confirmado");
 
