@@ -1,4 +1,5 @@
 import DoctorAvatar from "@/src/components/avatar/doctorAvatar";
+import { Button } from "@/src/components/button/Button";
 import { ButtonDefault } from "@/src/components/button/ButtonDefault";
 import { workingHours } from "@/src/constants/data";
 import { useDoctorQuery } from "@/src/hooks/queries/useDoctorsQuery";
@@ -6,12 +7,12 @@ import { Colors } from "@/src/styles/colors";
 import { useLocalSearchParams } from "expo-router";
 import { BagIcon, StarIcon, UsersIcon } from "phosphor-react-native";
 import { useState } from "react";
-import { ActivityIndicator, ScrollView, Text, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-native";
 
 export default function DoctorServices() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const [readMore, setReadMore] = useState(false);
-  const { data: doctor, isLoading, isError, refetch } = useDoctorQuery(id);
+  const { data: doctor, isLoading, isError, isRefetching, refetch } = useDoctorQuery(id);
 
   if (isLoading) {
     return (
@@ -28,12 +29,15 @@ export default function DoctorServices() {
         <Text className="text-gray-700 text-center mb-4">
           Não foi possível carregar os dados do médico. Verifica a tua ligação e tenta novamente.
         </Text>
-        <TouchableOpacity
-          onPress={() => refetch()}
-          className="bg-blue-500 px-5 py-3 rounded-lg"
-        >
-          <Text className="text-white font-semibold">Tentar novamente</Text>
-        </TouchableOpacity>
+        <View className="w-full">
+          <Button
+            text="Tentar novamente"
+            onPress={() => {
+              void refetch();
+            }}
+            loading={isRefetching}
+          />
+        </View>
       </View>
     );
   }
@@ -97,12 +101,17 @@ export default function DoctorServices() {
           </Text>
 
           {(doctor.bio?.length ?? 0) > 350 && (
-            <Text
-              className="text-blue-500 mt-1"
-              onPress={() => setReadMore(!readMore)}
+            <Pressable
+              className="mt-2 self-start"
+              onPress={() => setReadMore((current) => !current)}
+              accessibilityRole="button"
+              accessibilityLabel={readMore ? "Mostrar menos informação sobre o médico" : "Ler a biografia completa do médico"}
+              accessibilityState={{ expanded: readMore }}
             >
-              {readMore ? "Ler menos" : "Ler mais"}
-            </Text>
+              <Text className="text-blue-500">
+                {readMore ? "Ler menos" : "Ler mais"}
+              </Text>
+            </Pressable>
           )}
         </View>
 
