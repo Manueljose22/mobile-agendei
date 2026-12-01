@@ -1,12 +1,12 @@
 import HospitalCard from "@/src/components/hospitals/hospitalCard";
 import { Button } from "@/src/components/button/Button";
+import { HospitalSkeletonRow } from "@/src/components/skeleton/Skeleton";
 import { useDoctorsQuery } from "@/src/hooks/queries/useDoctorsQuery";
 import { useHospitalsQuery } from "@/src/hooks/queries/useHospitalsQuery";
 import { Colors } from "@/src/styles/colors";
 import { useLocalSearchParams } from "expo-router";
 import { useMemo } from "react";
 import {
-  ActivityIndicator,
   FlatList,
   RefreshControl,
   Text,
@@ -41,9 +41,9 @@ export default function SpecialtyHospitalsScreen() {
 
   if (isPending) {
     return (
-      <View className="flex-1 items-center justify-center bg-slate-50">
-        <ActivityIndicator size="large" color={Colors.blue[300]} />
-        <Text className="mt-3 text-gray-500">A procurar hospitais...</Text>
+      <View className="flex-1 bg-slate-50 px-5 pt-5">
+        <View className="mb-5"><View className="h-6 w-48 rounded-md bg-slate-200 mb-2" /><View className="h-3 w-64 rounded-md bg-slate-200" /></View>
+        {[0, 1, 2].map((item) => <HospitalSkeletonRow key={item} />)}
       </View>
     );
   }
