@@ -25,7 +25,7 @@ export default function HospitalDetails() {
   }
 
   if (hospitalQuery.isError || !hospital) {
-    return <View className="flex-1 items-center justify-center bg-white px-6"><Text className="text-gray-600 text-center mb-4">{hospitalQuery.error instanceof Error ? hospitalQuery.error.message : "Não foi possível carregar os dados do hospital."}</Text><TouchableOpacity onPress={() => hospitalQuery.refetch()} className="bg-blue-500 px-5 py-3 rounded-lg"><Text className="text-white font-semibold">Tentar novamente</Text></TouchableOpacity></View>;
+    return <View className="flex-1 items-center justify-center bg-white px-6"><Text className="text-gray-600 text-center mb-4">{"Não foi possível carregar os dados do hospital. Verifica a tua ligação e tenta novamente."}</Text><TouchableOpacity onPress={() => hospitalQuery.refetch()} accessibilityRole="button" accessibilityLabel="Tentar carregar os dados do hospital novamente" className="bg-blue-500 px-5 py-3 rounded-lg"><Text className="text-white font-semibold">Tentar novamente</Text></TouchableOpacity></View>;
   }
 
   return (
