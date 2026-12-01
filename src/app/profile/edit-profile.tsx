@@ -8,7 +8,7 @@ import * as ImagePicker from "expo-image-picker";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
-import { ActivityIndicator, Alert, Pressable, ScrollView, StatusBar, Text, View } from "react-native";
+import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StatusBar, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { z } from "zod";
 
@@ -166,8 +166,9 @@ export default function EditProfile() {
   };
 
   return (
-    <ScrollView className="flex-1 " keyboardShouldPersistTaps="handled">
-      <SafeAreaView className="px-5 bg-white">
+    <SafeAreaView className="flex-1 bg-white">
+      <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === "ios" ? "padding" : undefined}>
+        <ScrollView className="flex-1" contentContainerStyle={{ paddingHorizontal: 20 }} keyboardShouldPersistTaps="handled">
         <StatusBar barStyle="dark-content" />
         <UserAvatar
           image={image}
@@ -242,7 +243,8 @@ export default function EditProfile() {
             </Pressable>
           </View>
         )}
-      </SafeAreaView>
-    </ScrollView>
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
   );
 }
