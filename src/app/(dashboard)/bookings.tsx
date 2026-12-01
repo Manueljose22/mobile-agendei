@@ -59,7 +59,7 @@ export default function Bookings() {
       );
       await queryClient.invalidateQueries({ queryKey: queryKeys.appointments.all });
       await queryClient.invalidateQueries({ queryKey: queryKeys.notifications.all });
-    } catch (error: any) {
+    } catch {
       Alert.alert("Agendamento", "Não foi possível cancelar a consulta. Verifica a tua ligação e tenta novamente.");
     } finally {
       setCancellingId(null);
