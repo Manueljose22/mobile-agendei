@@ -1,4 +1,5 @@
 import { NotificationsServices } from "@/src/services/notifications/NotificationsServices";
+import { Button } from "@/src/components/button/Button";
 import { INotification } from "@/src/services/notifications/types";
 import { useNotificationsQuery } from "@/src/hooks/queries/useNotificationsQuery";
 import { queryKeys } from "@/src/services/queries/queryKeys";
@@ -18,7 +19,7 @@ export default function NotificationsScreen() {
       await NotificationsServices.MarkAsRead(item.id);
       queryClient.setQueryData<INotification[]>(queryKeys.notifications.all, (prev) =>
         prev?.map(n => n.id === item.id ? { ...n, isRead: true } : n));
-    } catch (error: any) { Alert.alert("Erro", error.message); }
+    } catch { Alert.alert("Notificações", "Não foi possível atualizar a notificação. Verifica a tua ligação e tenta novamente."); }
   };
 
   if (query.isPending) return <View className="flex-1 items-center justify-center bg-white">
@@ -28,7 +29,7 @@ export default function NotificationsScreen() {
 
   if (query.isError) return <View className="flex-1 items-center justify-center px-6">
     <Text className="text-gray-500 text-center">Não foi possível carregar notificações.</Text>
-    <Text className="text-blue-600 mt-3" onPress={() => query.refetch()}>Tentar novamente</Text>
+    <Button text="Tentar novamente" onPress={() => void query.refetch()} loading={query.isRefetching} />
   </View>;
 
   return <FlatList className="flex-1 bg-slate-50" contentContainerStyle={{ padding: 16, flexGrow: 1 }} data={items} keyExtractor={item => item.id}
