@@ -93,18 +93,17 @@ function HospitalResult({ hospital }: { hospital: IHospital }) {
 
 export default function GlobalSearchScreen() {
   const { q } = useLocalSearchParams<{ q?: string }>();
-  const [search, setSearch] = useState(typeof q === "string" ? q : "");
-  const [debouncedSearch, setDebouncedSearch] = useState(typeof q === "string" ? q : "");
+  const initialQuery = typeof q === "string" ? q : "";
+
+  return <GlobalSearchContent key={initialQuery} initialQuery={initialQuery} />;
+}
+
+function GlobalSearchContent({ initialQuery }: { initialQuery: string }) {
+  const [search, setSearch] = useState(initialQuery);
+  const [debouncedSearch, setDebouncedSearch] = useState(initialQuery);
   const [filter, setFilter] = useState<SearchFilter>("all");
   const term = debouncedSearch.trim();
   const enabled = term.length >= 2;
-
-  useEffect(() => {
-    if (typeof q === "string") {
-      setSearch(q);
-      setDebouncedSearch(q);
-    }
-  }, [q]);
 
   useEffect(() => {
     const timeout = setTimeout(() => setDebouncedSearch(search), 350);
