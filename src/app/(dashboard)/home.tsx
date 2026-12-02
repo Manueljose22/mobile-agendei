@@ -25,6 +25,7 @@ import {
 
 export default function Home() {
   const [, setSelectedOption] = useState<string | null>(null);
+  const [search, setSearch] = useState<string | undefined>();
   const doctorsQuery = useDoctorsQuery();
   const specialitiesQuery = useSpecialitiesQuery();
   const hospitalsQuery = useHospitalsQuery();
@@ -54,7 +55,7 @@ export default function Home() {
         Olá, {user?.name.split(" ")[0]} 🖐️
       </Text>
 
-      <SearchComponent />
+      <SearchComponent setSearch={setSearch} search={search} />
 
       <View className="mt-11 mb-5 flex flex-row justify-between items-center">
         <Text className="text-3xl font-medium">Especialidades</Text>
