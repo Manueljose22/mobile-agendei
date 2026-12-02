@@ -2,7 +2,7 @@ import { Colors } from "@/src/styles/colors";
 import { MagnifyingGlassIcon, SlidersHorizontalIcon } from "phosphor-react-native";
 import { router } from "expo-router";
 import { useState } from "react";
-import { Pressable, TextInput, View } from "react-native";
+import { Keyboard, Pressable, TextInput, View } from "react-native";
 
 export const SearchComponent = () => {
   const [search, setSearch] = useState("");
@@ -10,10 +10,12 @@ export const SearchComponent = () => {
   const openResults = () => {
     const query = search.trim();
     if (!query) {
-      router.push("/search");
+      Keyboard.dismiss();
+      router.navigate("/(dashboard)/search");
       return;
     }
-    router.push({ pathname: "/search", params: { q: query } });
+    Keyboard.dismiss();
+    router.navigate({ pathname: "/(dashboard)/search", params: { q: query } });
   };
 
   return (
