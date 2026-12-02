@@ -24,7 +24,6 @@ import {
 } from "react-native";
 
 export default function Home() {
-  const [, setSelectedOption] = useState<string | null>(null);
   const [search, setSearch] = useState<string | undefined>();
   const doctorsQuery = useDoctorsQuery();
   const specialitiesQuery = useSpecialitiesQuery();
@@ -90,7 +89,12 @@ export default function Home() {
             <Category
               icon={specialtyIcons[item.name]}
               name={item.name}
-              setSelectedOption={setSelectedOption}
+              onPress={() =>
+                router.push({
+                  pathname: "/home/specialty/[id]",
+                  params: { id: item.id, name: item.name },
+                })
+              }
             />
           )}
         />
