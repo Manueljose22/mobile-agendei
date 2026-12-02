@@ -179,6 +179,10 @@ function GlobalSearchContent({ initialQuery }: { initialQuery: string }) {
           autoCapitalize="none"
           autoCorrect={false}
           returnKeyType="search"
+          onSubmitEditing={() => {
+            Keyboard.dismiss();
+            setDebouncedSearch(search.trim());
+          }}
           accessibilityLabel="Pesquisar médicos, hospitais ou especialidades"
           className="flex-1 px-3 py-3 text-gray-800"
         />
