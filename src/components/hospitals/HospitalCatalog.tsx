@@ -68,8 +68,8 @@ export function HospitalDoctorCard({
         accessibilityLabel={`Ver perfil do médico ${doctor.name}`}
         className={
           isGrid
-            ? "p-4 bg-gray-200 rounded-2xl mb-4"
-            : "mr-8 p-4 bg-gray-200 rounded-2xl mb-4"
+            ? "p-4 rounded-2xl mb-4"
+            : "mr-8 p-4 rounded-2xl mb-4"
         }
       >
         <View className="flex flex-col items-center">
