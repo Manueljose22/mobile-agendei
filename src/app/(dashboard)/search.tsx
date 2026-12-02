@@ -6,7 +6,7 @@ import { HospitalsServices } from "@/src/services/hospitals/HospitalsServices";
 import { IHospital } from "@/src/services/hospitals/types";
 import { Colors } from "@/src/styles/colors";
 import { useQuery } from "@tanstack/react-query";
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import {
   ArrowLeftIcon,
   MagnifyingGlassIcon,
@@ -92,11 +92,19 @@ function HospitalResult({ hospital }: { hospital: IHospital }) {
 }
 
 export default function GlobalSearchScreen() {
-  const [search, setSearch] = useState("");
-  const [debouncedSearch, setDebouncedSearch] = useState("");
+  const { q } = useLocalSearchParams<{ q?: string }>();
+  const [search, setSearch] = useState(typeof q === "string" ? q : "");
+  const [debouncedSearch, setDebouncedSearch] = useState(typeof q === "string" ? q : "");
   const [filter, setFilter] = useState<SearchFilter>("all");
   const term = debouncedSearch.trim();
   const enabled = term.length >= 2;
+
+  useEffect(() => {
+    if (typeof q === "string") {
+      setSearch(q);
+      setDebouncedSearch(q);
+    }
+  }, [q]);
 
   useEffect(() => {
     const timeout = setTimeout(() => setDebouncedSearch(search), 350);
@@ -215,17 +223,13 @@ export default function GlobalSearchScreen() {
             <View className="w-16 h-16 rounded-full bg-blue-50 items-center justify-center mb-4">
               <MagnifyingGlassIcon size={30} color={Colors.blue[300]} />
             </View>
-            <Text className="text-lg font-semibold text-gray-800">
-              O que procuras?
-            </Text>
+            <Text className="text-lg font-semibold text-gray-800">O que procuras?</Text>
             <Text className="text-center text-gray-500 mt-2">
               Pesquisa médicos pelo nome, hospitais pela localização ou encontra uma especialidade.
             </Text>
           </View>
         ) : search.trim().length < 2 ? (
-          <Text className="text-center text-gray-500 mt-8">
-            Escreve pelo menos 2 caracteres para pesquisar.
-          </Text>
+          <Text className="text-center text-gray-500 mt-8">Escreve pelo menos 2 caracteres para pesquisar.</Text>
         ) : isLoading ? (
           <View className="flex-row items-center justify-center py-12">
             <ActivityIndicator color={Colors.blue[300]} />
@@ -256,31 +260,19 @@ export default function GlobalSearchScreen() {
           <>
             {showDoctors && doctors.length > 0 ? (
               <View className="mb-5">
-                <Text className="text-base font-semibold text-gray-800 mb-1">
-                  Médicos ({doctors.length})
-                </Text>
-                {doctors.map((doctor) => (
-                  <DoctorResult key={doctor.id} doctor={doctor} />
-                ))}
+                <Text className="text-base font-semibold text-gray-800 mb-1">Médicos ({doctors.length})</Text>
+                {doctors.map((doctor) => <DoctorResult key={doctor.id} doctor={doctor} />)}
               </View>
             ) : null}
-
             {showHospitals && hospitals.length > 0 ? (
               <View className="mb-5">
-                <Text className="text-base font-semibold text-gray-800 mb-1">
-                  Hospitais ({hospitals.length})
-                </Text>
-                {hospitals.map((hospital) => (
-                  <HospitalResult key={hospital.id} hospital={hospital} />
-                ))}
+                <Text className="text-base font-semibold text-gray-800 mb-1">Hospitais ({hospitals.length})</Text>
+                {hospitals.map((hospital) => <HospitalResult key={hospital.id} hospital={hospital} />)}
               </View>
             ) : null}
-
             {showSpecialties && filteredSpecialties.length > 0 ? (
               <View className="mb-5">
-                <Text className="text-base font-semibold text-gray-800 mb-1">
-                  Especialidades ({filteredSpecialties.length})
-                </Text>
+                <Text className="text-base font-semibold text-gray-800 mb-1">Especialidades ({filteredSpecialties.length})</Text>
                 {filteredSpecialties.map((specialty) => (
                   <Pressable
                     key={specialty.id}
@@ -298,9 +290,7 @@ export default function GlobalSearchScreen() {
                     <View className="w-10 h-10 rounded-full bg-blue-50 items-center justify-center">
                       <StethoscopeIcon size={20} color={Colors.blue[300]} />
                     </View>
-                    <Text className="flex-1 ml-3 font-medium text-gray-800">
-                      {specialty.name}
-                    </Text>
+                    <Text className="flex-1 ml-3 font-medium text-gray-800">{specialty.name}</Text>
                   </Pressable>
                 ))}
               </View>
